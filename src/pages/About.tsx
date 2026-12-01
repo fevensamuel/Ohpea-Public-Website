@@ -93,7 +93,7 @@ export const About: React.FC = () => {
               <span aria-current="page" className="text-white">{t('nav.about', 'About')}</span>
             </nav>
             <h1 className="font-display text-5xl sm:text-7xl md:text-[96px] font-light leading-[0.98] tracking-tight max-w-4xl">
-              {t('about.title', 'About OPHEA')}
+              {t('about.title', 'About OHPEA')}
             </h1>
             <p className="mt-6 font-display italic text-2xl md:text-3xl text-[#EAE2D0] max-w-2xl leading-snug">
               {t('brandTagline')}

@@ -11,7 +11,7 @@ export async function submitRegistration(
   if (!(form instanceof FormData)) {
     const res = await api.submitRegistration(form);
     return {
-      memberNo: res.registrationId || `OPHEA-${Date.now().toString().slice(-6)}`,
+      memberNo: res.registrationId || `OHPEA-${Date.now().toString().slice(-6)}`,
       message: 'Registration submitted successfully.',
       registrationId: res.registrationId,
     };
@@ -46,7 +46,7 @@ export async function submitRegistration(
   });
 
   return {
-    memberNo: res.registrationId || `OPHEA-${Date.now().toString().slice(-6)}`,
+    memberNo: res.registrationId || `OHPEA-${Date.now().toString().slice(-6)}`,
     message: 'Registration submitted successfully.',
     registrationId: res.registrationId,
   };

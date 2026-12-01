@@ -5,7 +5,7 @@
  */
 
 export const ORG_NAME = 'Oromia Hospitality Professionals and Entrepreneurs Association';
-export const ORG_SHORT = 'OPHEA';
+export const ORG_SHORT = 'OHPEA';
 
 import { SLOT, photo } from './images.js';
 

@@ -39,7 +39,7 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`\nOPHEA Public API E2E — target ${base}\n`);
+  console.log(`\nOHPEA Public API E2E — target ${base}\n`);
 
   // ── Test 1: stats has exactly 4 numeric fields ───────────────
   await test('GET /public/stats returns exactly 4 numeric fields', async () => {

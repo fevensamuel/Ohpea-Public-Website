@@ -1,5 +1,5 @@
 /**
- * OPHEA homepage — editorial redesign.
+ * OHPEA homepage — editorial redesign.
  *
  * Presentation is new; every data source is the existing one:
  *   GET /public/stats          → useStats()          (count-up ribbon)
@@ -180,7 +180,7 @@ export const Home: React.FC = () => {
     const cat = localize(a.category, language);
     const photo = str(a.imageUrl) || (Array.isArray(a.photos) ? str(a.photos[0]) : '');
     return {
-      label: `0${i + 1} / ${(cat || 'OPHEA initiative').toUpperCase()}`,
+      label: `0${i + 1} / ${(cat || 'OHPEA initiative').toUpperCase()}`,
       title,
       desc: localize(a.summary ?? a.description, language),
       img: photo || s.img,

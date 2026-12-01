@@ -1,17 +1,20 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { Home } from './pages/Home.js';
-import { About } from './pages/About.js';
-import { Programs } from './pages/Programs.js';
-import { ProgramDetail } from './pages/ProgramDetail.js';
-import { Updates } from './pages/Updates.js';
-import { UpdateDetail } from './pages/UpdateDetail.js';
-import { Membership } from './pages/Membership.js';
-import { Register } from './pages/Register.js';
-import { Contact } from './pages/Contact.js';
-import { Privacy } from './pages/Privacy.js';
-import { Terms } from './pages/Terms.js';
-import { NotFound } from './pages/NotFound.js';
+
+// Split each public page into its own lazy-loaded chunk. This keeps the initial
+// bundle small and prevents the production build's 500 kB chunk warning.
+const Home = lazy(() => import('./pages/Home.js').then((m) => ({ default: m.Home })));
+const About = lazy(() => import('./pages/About.js').then((m) => ({ default: m.About })));
+const Programs = lazy(() => import('./pages/Programs.js').then((m) => ({ default: m.Programs })));
+const ProgramDetail = lazy(() => import('./pages/ProgramDetail.js').then((m) => ({ default: m.ProgramDetail })));
+const Updates = lazy(() => import('./pages/Updates.js').then((m) => ({ default: m.Updates })));
+const UpdateDetail = lazy(() => import('./pages/UpdateDetail.js').then((m) => ({ default: m.UpdateDetail })));
+const Membership = lazy(() => import('./pages/Membership.js').then((m) => ({ default: m.Membership })));
+const Register = lazy(() => import('./pages/Register.js').then((m) => ({ default: m.Register })));
+const Contact = lazy(() => import('./pages/Contact.js').then((m) => ({ default: m.Contact })));
+const Privacy = lazy(() => import('./pages/Privacy.js').then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import('./pages/Terms.js').then((m) => ({ default: m.Terms })));
+const NotFound = lazy(() => import('./pages/NotFound.js').then((m) => ({ default: m.NotFound })));
 
 export function ScrollToTop() {
   const { pathname } = useLocation();
@@ -21,10 +24,10 @@ export function ScrollToTop() {
   return null;
 }
 
-export const AppRoutes: React.FC = () => {
-  return (
-    <>
-      <ScrollToTop />
+export const AppRoutes: React.FC = () => (
+  <>
+    <ScrollToTop />
+    <Suspense fallback={<div className="min-h-[45vh] grid place-items-center text-sm text-ink/60" role="status" aria-live="polite"></div>}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
@@ -40,6 +43,6 @@ export const AppRoutes: React.FC = () => {
         <Route path="/terms" element={<Terms />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </>
-  );
-};
+    </Suspense>
+  </>
+);

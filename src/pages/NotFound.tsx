@@ -21,7 +21,7 @@ export const NotFound: React.FC = () => {
               {t('notFound.returnHome')} <span aria-hidden="true">↗</span>
             </Link>
             <Link to="/about" data-cursor="link" className="text-xs font-semibold tracking-[0.16em] uppercase border-b border-white/50 pb-1.5 hover:border-white transition">
-              {t('notFound.aboutOphea')}
+              {t('notFound.aboutOhpea')}
             </Link>
           </div>
         </div>

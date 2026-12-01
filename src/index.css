@@ -1,5 +1,5 @@
-@import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+@import "tailwindcss";
 
 
 @layer base {
@@ -337,7 +337,7 @@
 
 
 /* ==========================================================================
-   OPHEA EDITORIAL HOMEPAGE — design tokens + effects
+   OHPEA EDITORIAL HOMEPAGE — design tokens + effects
    Additive only: nothing above this line is modified. Tokens are namespaced
    so they do not alter any existing page. (Used by src/pages/Home.tsx and
    src/components/home/*.)

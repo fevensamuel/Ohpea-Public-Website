@@ -1,0 +1,1 @@
+function e(e,t=`en`){if(!e)return``;try{let n=new Date(e);return isNaN(n.getTime())?e:new Intl.DateTimeFormat({en:`en-US`,om:`om-ET`,am:`am-ET`,ar:`ar-SA`,fr:`fr-FR`}[t]||`en-US`,{year:`numeric`,month:`short`,day:`numeric`}).format(n)}catch{return e}}export{e as t};

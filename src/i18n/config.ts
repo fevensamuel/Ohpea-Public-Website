@@ -23,7 +23,7 @@ export const LANGUAGES: Record<StandardLanguage, LanguageOption> = {
 };
 
 export const DEFAULT_LANGUAGE: StandardLanguage = 'en';
-export const LANGUAGE_STORAGE_KEY = 'ophea_language';
+export const LANGUAGE_STORAGE_KEY = 'ohpea_language';
 
 export function normalizeLanguage(raw?: string | null): StandardLanguage {
   if (!raw) return DEFAULT_LANGUAGE;
@@ -40,7 +40,7 @@ export function getInitialLanguage(): StandardLanguage {
   if (typeof window === 'undefined') return DEFAULT_LANGUAGE;
 
   try {
-    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) || localStorage.getItem('ophea_language');
     if (saved) return normalizeLanguage(saved);
   } catch {
     // Local storage not accessible
