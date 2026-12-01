@@ -1,1 +1,0 @@
-import{c as e,n as t,r as n}from"./index-C8ivToDY.js";import{t as r}from"./LegalPage-P2oSEQkG.js";e();var i=n(),a=()=>{let{t:e}=t();return(0,i.jsx)(r,{title:e(`footer.terms`),subtitle:e(`terms.subtitle`),crumb:e(`footer.terms`),sections:[1,2,3,4].map(t=>({title:e(`terms.s${t}Title`),text:e(`terms.s${t}Text`)}))})};export{a as Terms};

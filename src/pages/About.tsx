@@ -65,15 +65,11 @@ export const About: React.FC = () => {
 
   const officialObjectives = objectives.filter((o) => o.kind === 'official');
   const generalObjective = objectives.find((o) => o.kind === 'general');
+  const mainObjectives = objectives.filter((o) => o.kind === 'main');
 
-  const adminSpecific = objectives.filter((o) => o.kind === 'specific');
-  const specificObjectives =
-    adminSpecific.length > 0
-      ? adminSpecific.map((o) => ({ title: localized(o.title, language), desc: localized(o.description, language) }))
-      : Array.from({ length: 13 }, (_, i) => ({
-          title: t(`about.objSpecific${i + 1}Title` as any),
-          desc: t(`about.objSpecific${i + 1}Desc` as any),
-        }));
+  const specificObjectives = objectives
+    .filter((o) => o.kind === 'specific')
+    .map((o) => ({ id: o.id, title: localized(o.title, language), desc: localized(o.description, language) }));
 
   const stripNumber = (s: string) => s.replace(/^\s*\d+\s*[.)-]\s*/, '');
 
@@ -156,6 +152,20 @@ export const About: React.FC = () => {
             </Reveal>
           )}
 
+          {mainObjectives.length > 0 && (
+            <Reveal as="div" className="max-w-[1320px] mx-auto px-6 md:px-12 py-16">
+              <p className={`${EYEBROW} mb-3`}>MAIN ASSOCIATION OBJECTIVES</p>
+              <div className="grid md:grid-cols-2 gap-6">
+                {mainObjectives.map((obj, idx) => (
+                  <article key={obj.id} className="border-l-2 border-ochre pl-6 py-2">
+                    <h3 className="font-display text-2xl mb-2">{localized(obj.title, language)}</h3>
+                    {obj.description && <p className="text-sm text-ink/65 leading-relaxed">{localized(obj.description, language)}</p>}
+                  </article>
+                ))}
+              </div>
+            </Reveal>
+          )}
+
           {officialObjectives.length > 0 && (
             <Reveal as="div" className="max-w-[1320px] mx-auto px-6 md:px-12 py-24 md:py-32">
               <div className="grid lg:grid-cols-12 gap-10 mb-14">
@@ -179,7 +189,7 @@ export const About: React.FC = () => {
             </Reveal>
           )}
 
-          <Reveal as="div" className={`${officialObjectives.length > 0 ? 'bg-sand' : ''} py-24 md:py-32`}>
+          {specificObjectives.length > 0 && <Reveal as="div" className={`${officialObjectives.length > 0 ? 'bg-sand' : ''} py-24 md:py-32`}>
             <div className="max-w-[1320px] mx-auto px-6 md:px-12 grid lg:grid-cols-12 gap-12 lg:gap-20">
               <div className="lg:col-span-4">
                 <p className={`${EYEBROW} mb-3`}>HOW WE DELIVER</p>
@@ -192,7 +202,7 @@ export const About: React.FC = () => {
                   const open = expandedIndex === idx;
                   const panelId = `specific-objective-${idx}`;
                   return (
-                    <li key={idx} className="border-b border-ink/15">
+                    <li key={item.id} className="border-b border-ink/15">
                       <button
                         type="button" data-cursor="link" aria-expanded={open} aria-controls={panelId}
                         onClick={() => setExpandedIndex(open ? null : idx)}
@@ -214,7 +224,7 @@ export const About: React.FC = () => {
                 })}
               </ul>
             </div>
-          </Reveal>
+          </Reveal>}
         </section>
 
         {/* ============ PARTNERS ============ */}

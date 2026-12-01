@@ -15,7 +15,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.js';
 import { useStats } from '../hooks/useStats.js';
-import { fallbackAnnouncements, fallbackPartners, fallbackActivities } from '../data/fallbackContent.js';
+import { fallbackPartners, fallbackActivities } from '../data/fallbackContent.js';
 import { api } from '../lib/ophea-api-client.js';
 import type { Program } from '../lib/ophea-api-client.js';
 import { localize } from '../utils/localize.js';
@@ -26,7 +26,7 @@ import { OdaaMark } from '../components/home/OdaaMark.js';
 import { Reveal } from '../components/home/Reveal.js';
 import { SLOT, photo } from '../components/home/images.js';
 import {
-  GALLERY_BASE, IMG, MEMBER_BULLETS, MEMBER_PHOTOS, ORG_NAME, ORG_SHORT, PILLARS, PREVIEW_POOL, STORIES,
+  GALLERY_BASE, IMG, MEMBER_BULLETS, MEMBER_PHOTOS, ORG_NAME, ORG_SHORT, PREVIEW_POOL, STORIES,
   scrollToSection,
 } from '../components/home/content.js';
 
@@ -71,7 +71,7 @@ export const Home: React.FC = () => {
   const location = useLocation();
 
   /* ---------------- live data (same calls + fallbacks as before) ---------------- */
-  const [announcements, setAnnouncements] = useState<any[]>(fallbackAnnouncements);
+  const [announcements, setAnnouncements] = useState<any[]>([]);
   const [partners, setPartners] = useState<any[]>(fallbackPartners);
   const [activities, setActivities] = useState<any[]>(fallbackActivities);
   const [programs, setPrograms] = useState<Program[]>([]);
@@ -79,7 +79,7 @@ export const Home: React.FC = () => {
   useEffect(() => {
     let mounted = true;
     api.getPrograms().then((d) => { if (mounted && Array.isArray(d)) setPrograms(d); }).catch(() => {});
-    api.getAnnouncements({ limit: 12 }).then((r) => { if (mounted && r?.data?.length) setAnnouncements(r.data); }).catch(() => {});
+    api.getAnnouncements({ limit: 12 }).then((r) => { if (mounted && Array.isArray(r?.data)) setAnnouncements(r.data); }).catch(() => {});
     api.getPartners().then((d) => { if (mounted && d?.length) setPartners(d); }).catch(() => {});
     api.getActivities().then((d) => { if (mounted && d?.length) setActivities(d); }).catch(() => {});
     return () => { mounted = false; };
@@ -146,17 +146,6 @@ export const Home: React.FC = () => {
   /* ---------------- focus-area hover preview ---------------- */
   const [pillar, setPillar] = useState(0);
   const [previewSrc, setPreviewSrc] = useState(PREVIEW_POOL[0]);
-  const [previewDim, setPreviewDim] = useState(false);
-  const previewTimer = useRef<number | undefined>(undefined);
-  const activatePillar = (i: number) => {
-    setPillar(i);
-    const next = PREVIEW_POOL[PILLARS[i].slot % PREVIEW_POOL.length];
-    if (next !== previewSrc) {
-      setPreviewDim(true);
-      window.clearTimeout(previewTimer.current);
-      previewTimer.current = window.setTimeout(() => { setPreviewSrc(next); setPreviewDim(false); }, 110);
-    }
-  };
 
   /* ---------------- membership chapter rail ---------------- */
   const [chapter, setChapter] = useState(0);
@@ -170,7 +159,7 @@ export const Home: React.FC = () => {
     window.clearTimeout(memberTimer.current);
     memberTimer.current = window.setTimeout(() => { setMemberSrc(MEMBER_PHOTOS[c]); setMemberDim(false); }, 150);
   };
-  useEffect(() => () => { window.clearTimeout(previewTimer.current); window.clearTimeout(memberTimer.current); }, []);
+  useEffect(() => () => { window.clearTimeout(memberTimer.current); }, []);
 
   /* ---------------- "Ideas into action": editorial copy, overridden by live activities ---------------- */
   const stories: Story[] = useMemo(() => STORIES.map((s, i) => {
@@ -342,41 +331,39 @@ export const Home: React.FC = () => {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
             <div>
               <p className={`${EYEBROW} mb-3`}>WHAT MOVES US FORWARD</p>
-              <h2 className="font-display text-4xl md:text-5xl leading-[1.08]">Seven ways forward.<br />One shared ambition.</h2>
+              <h2 className="font-display text-4xl md:text-5xl leading-[1.08]">{programs.length} ways forward.<br />One shared ambition.</h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-ink/70">From building skills to opening doors, discover the areas where our community can make a difference.</p>
           </div>
 
           <div className="grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-8 border-t border-ink/15">
-              {PILLARS.map((p, i) => {
-                const slug = programs[p.programIndex]?.slug;
-                return (
-                  <Link
-                    key={p.n} to={slug ? `/programs/${slug}` : '/programs'} data-cursor="link"
-                    onMouseEnter={() => activatePillar(i)} onFocus={() => activatePillar(i)}
-                    className="group flex items-center justify-between gap-6 py-6 px-3 border-b border-ink/15 hover:bg-sand focus-visible:bg-sand transition"
-                  >
-                    <div className="flex items-baseline gap-6">
-                      <span className="font-display text-2xl text-ochre">{p.n}</span>
-                      <div>
-                        <h3 className="font-display text-2xl md:text-3xl group-hover:italic transition-all">{p.title}</h3>
-                        <p className="text-sm text-ink/65">{p.desc}</p>
-                      </div>
+              {programs.map((program, i) => (
+                <Link
+                  key={program.id} to={`/programs/${program.slug}`} data-cursor="link"
+                  onMouseEnter={() => { setPillar(i); setPreviewSrc(PREVIEW_POOL[i % PREVIEW_POOL.length]); }}
+                  onFocus={() => { setPillar(i); setPreviewSrc(PREVIEW_POOL[i % PREVIEW_POOL.length]); }}
+                  className="group flex items-center justify-between gap-6 py-6 px-3 border-b border-ink/15 hover:bg-sand focus-visible:bg-sand transition"
+                >
+                  <div className="flex items-baseline gap-6">
+                    <span className="font-display text-2xl text-ochre">{String(i + 1).padStart(2, '0')}</span>
+                    <div>
+                      <h3 className="font-display text-2xl md:text-3xl group-hover:italic transition-all">{localize(program.title, language)}</h3>
+                      <p className="text-sm text-ink/65">{localize(program.summary, language)}</p>
                     </div>
-                    <span className="text-ochre group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" aria-hidden="true">↗</span>
-                  </Link>
-                );
-              })}
+                  </div>
+                  <span className="text-ochre group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" aria-hidden="true">↗</span>
+                </Link>
+              ))}
             </div>
 
             <div className="hidden lg:block lg:col-span-4 sticky top-28" aria-hidden="true">
               <div className="border border-ink/15 p-3 bg-sand relative">
                 <img src={previewSrc} alt="" decoding="async"
-                  className={`w-full h-[420px] object-cover transition-opacity duration-300 ${previewDim ? 'opacity-45' : 'opacity-100'}`} />
+                  className={`w-full h-[420px] object-cover transition-opacity duration-300 opacity-100`} />
                 <div className="pt-4 pb-1 px-1">
-                  <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-ochre">{PILLARS[pillar].n} / {PILLARS[pillar].title}</p>
-                  <p className="font-display italic text-lg text-ink/85 mt-1">{PILLARS[pillar].desc}</p>
+                  <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-ochre">{String(pillar + 1).padStart(2, '0')} / {programs[pillar] ? localize(programs[pillar].title, language) : 'OHPEA'}</p>
+                  <p className="font-display italic text-lg text-ink/85 mt-1">{programs[pillar] ? localize(programs[pillar].summary, language) : ''}</p>
                 </div>
               </div>
             </div>

@@ -26,8 +26,6 @@ export const Membership: React.FC = () => {
       benefits: [t('membership.cat3Benefit1'), t('membership.cat3Benefit2'), t('membership.cat3Benefit3')] },
     { title: t('membership.cat4Title'), badge: t('membership.cat4Badge'), desc: t('membership.cat4Desc'),
       benefits: [t('membership.cat4Benefit1'), t('membership.cat4Benefit2'), t('membership.cat4Benefit3')] },
-    { title: t('membership.cat5Title'), badge: t('membership.cat5Badge'), desc: t('membership.cat5Desc'),
-      benefits: [t('membership.cat5Benefit1'), t('membership.cat5Benefit2'), t('membership.cat5Benefit3')] },
   ];
 
   const whyJoinBenefits = [

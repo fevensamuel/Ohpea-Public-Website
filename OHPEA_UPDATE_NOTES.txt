@@ -1,0 +1,22 @@
+OHPEA Public Website - Update Notes
+
+This archive intentionally excludes the website's root public/ folder as requested.
+After extracting, copy your original public/ folder into the website root beside src/ and package.json.
+Do not omit src/assets; those are imported source assets and are included.
+
+Key changes:
+- API-managed programs now render from active backend records only; hidden/deleted items are no longer replaced by hard-coded fallback pillars.
+- Public announcement lists/details no longer revive stale fallback announcements when the API returns an empty list or not-found response.
+- Objectives on the About page now display General, Official, Main, and Specific classifications; deleted specific objectives no longer fall back to the hard-coded list.
+- Admin-created program/objective/announcement text supports English, Afaan Oromoo, Amharic (required) and Arabic/French (optional); missing optional language content falls back to English on the website.
+- Social links render as platform marks only in Footer and Contact Us, with a translated Follow us heading.
+- Contact phone is optional end-to-end; valid contact submissions are saved for the Admin messages inbox.
+- Newsletter submissions accept all five website languages and re-activate an existing subscriber record if the email subscribes again.
+
+Before deployment:
+1. Restore your original public/ directory into this folder.
+2. Set VITE_API_URL to https://api.ohpea-et.com/api (or your correct API base URL).
+3. Run npm ci and npm run build.
+4. Deploy the complete dist/ output, not only index.html or selected assets.
+
+This source update was syntax-checked, but a full npm production build and live database/API test were not completed in this environment.

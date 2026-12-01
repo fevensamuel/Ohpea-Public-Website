@@ -13,6 +13,6 @@ export async function subscribeNewsletter(
   return api.subscribeNewsletter({
     email,
     name,
-    language: language === 'om' || language === 'am' ? language : 'en',
+    language: language === 'om' || language === 'am' || language === 'ar' || language === 'fr' ? language : 'en',
   });
 }

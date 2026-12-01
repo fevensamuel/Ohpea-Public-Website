@@ -22,7 +22,7 @@ export function NewsletterForm({ variant = 'banner' }: { variant?: 'banner' | 'f
       await api.subscribeNewsletter({
         email,
         name: name || undefined,
-        language: language === 'om' || language === 'am' ? language : 'en',
+        language: language === 'om' || language === 'am' || language === 'ar' || language === 'fr' ? language : 'en',
       });
       setStatus('success');
       setEmail('');

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, ExternalLink, Globe } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
+import { SocialIcon } from './SocialIcon';
 import { useTranslation } from '../i18n/LanguageContext';
 import { Logo } from './Logo';
 import { NewsletterForm } from './NewsletterForm';
@@ -16,8 +17,9 @@ export const Footer: React.FC = () => {
   const emails: string[] = settings.contactEmails ?? [];
   const address = localize(settings.address, language);
   const tagline = localize(settings.tagline, language) || t('brandTagline');
-  const socialLinks: [string, string][] = Object.entries((settings.socialLinks ?? settings.social ?? {}) as Record<string, string>)
-    .filter(([, v]) => typeof v === 'string' && /^https?:\/\//i.test(v));
+  const socialLinks = (Array.isArray(settings.socialLinks) ? settings.socialLinks : Object.entries((settings.social ?? {}) as Record<string, string>).map(([platform, url]) => ({ platform, url, enabled: true })))
+    .filter((item: any) => item?.enabled !== false && typeof item?.url === 'string' && /^https?:\/\//i.test(item.url));
+
   const currentYear = new Date().getFullYear();
 
   return (
@@ -58,19 +60,17 @@ export const Footer: React.FC = () => {
               )}
             </div>
             {socialLinks.length > 0 && (
-              <div className="flex flex-wrap gap-3 pt-3">
-                {socialLinks.map(([name, url]) => (
-                  <a
-                    key={name}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-800 text-xs capitalize hover:text-amber-300 hover:border-amber-400 transition-colors"
-                  >
-                    <Globe className="w-3.5 h-3.5" />
-                    {name}
-                  </a>
-                ))}
+              <div className="pt-3">
+                <h3 className="text-xs font-semibold text-amber-400 mb-3">{t('footer.followUs')}</h3>
+                <div className="flex flex-wrap gap-3">
+                  {socialLinks.map((item: any) => {
+                    return <a key={item.id || item.platform} href={item.url} target="_blank" rel="noopener noreferrer"
+                      aria-label={item.label || item.platform} title={item.label || item.platform}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-emerald-800 hover:text-amber-300 hover:border-amber-400 transition-colors">
+                      <SocialIcon platform={String(item.platform || '')} className="h-4 w-4" />
+                    </a>;
+                  })}
+                </div>
               </div>
             )}
           </div>
