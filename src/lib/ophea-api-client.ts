@@ -170,7 +170,17 @@ export class OhpeaPublicClient {
   // ── WRITE ────────────────────────────────────────────
   submitRegistration(form: RegistrationForm | FormData) {
     if (form instanceof FormData) {
-      return this.call<{ registrationId?: string }>('POST', '/public/registrations', { form });
+      // Preserve the complete multi-step form payload and all upload fields.
+      // The API reads the full JSON snapshot from officialFormData and files
+      // from their original multipart field names.
+      return this.call<{
+        registrationId?: string;
+        memberId?: string;
+        memberNo?: string;
+        registrationStatus?: string;
+        membershipStatus?: string;
+        message?: string;
+      }>('POST', '/public/registrations', { form });
     }
 
     const fd = new FormData();
@@ -185,7 +195,7 @@ export class OhpeaPublicClient {
     fd.append('idNumber', form.idNumber);
     fd.append('idDocument', form.idDocument);
     (form.credentialDocs ?? []).forEach(f => fd.append('credentialDocs', f));
-    return this.call<{ registrationId: string }>('POST', '/public/registrations', { form: fd });
+    return this.call<{ registrationId?: string; memberId?: string; memberNo?: string; registrationStatus?: string; membershipStatus?: string; message?: string }>('POST', '/public/registrations', { form: fd });
   }
   sendRegistrationOtp   = (phone: string) => this.call<{ message: string }>('POST', '/public/registrations/otp/send', { json: { phone } });
   verifyRegistrationOtp = (phone: string, code: string) => this.call<{ verified: boolean }>('POST', '/public/registrations/otp/verify', { json: { phone, code } });

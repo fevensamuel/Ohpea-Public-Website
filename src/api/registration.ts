@@ -11,44 +11,21 @@ export async function submitRegistration(
   if (!(form instanceof FormData)) {
     const res = await api.submitRegistration(form);
     return {
-      memberNo: res.registrationId || `OHPEA-${Date.now().toString().slice(-6)}`,
+      memberNo: res.memberNo || res.registrationId || `OHPEA-${Date.now().toString().slice(-6)}`,
       message: 'Registration submitted successfully.',
-      registrationId: res.registrationId,
+      registrationId: res.registrationId || res.memberId,
     };
   }
 
-  const fullName = (form.get('fullName') as string) || '';
-  const email = (form.get('email') as string) || '';
-  const phone = (form.get('phone') as string) || '';
-  const qualification = (form.get('qualification') || form.get('graduationLevel')) as string | undefined;
-  const fieldOfStudy = form.get('fieldOfStudy') as string | undefined;
-  const organization = form.get('organization') as string | undefined;
-  const zone = (form.get('zone') || form.get('region')) as string | undefined;
-  const idType = ((form.get('idType') as string) || 'fayda') as RegistrationForm['idType'];
-  const idNumber = (form.get('idNumber') as string) || '';
-  const idDocument = form.get('idDocument') as File;
-  const credentialDocs = (form.getAll('credentialDocs').concat(form.getAll('credentials')) as unknown[]).filter(
-    (f): f is File => f instanceof File
-  );
-
-  const res = await api.submitRegistration({
-    fullName,
-    email,
-    phone,
-    qualification,
-    fieldOfStudy,
-    organization,
-    zone,
-    idType,
-    idNumber,
-    idDocument,
-    credentialDocs,
-  });
+  // Do not rebuild this FormData from a subset of fields. The official
+  // nine-step registration wizard sends its complete values in
+  // `officialFormData`, plus documents under the API's expected field names.
+  const res = await api.submitRegistration(form);
 
   return {
-    memberNo: res.registrationId || `OHPEA-${Date.now().toString().slice(-6)}`,
+    memberNo: res.memberNo || res.registrationId || `OHPEA-${Date.now().toString().slice(-6)}`,
     message: 'Registration submitted successfully.',
-    registrationId: res.registrationId,
+    registrationId: res.registrationId || res.memberId,
   };
 }
 
