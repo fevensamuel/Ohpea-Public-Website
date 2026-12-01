@@ -1,1 +1,0 @@
-import{c as e,n as t,r as n}from"./index-BE7z-7Dh.js";import{t as r}from"./LegalPage-DdUU7ulB.js";e();var i=n(),a=()=>{let{t:e}=t();return(0,i.jsx)(r,{title:e(`footer.privacy`),subtitle:e(`privacy.subtitle`),crumb:e(`footer.privacy`),sections:[1,2,3,4].map(t=>({title:e(`privacy.s${t}Title`),text:e(`privacy.s${t}Text`)}))})};export{a as Privacy};
