@@ -22,7 +22,8 @@ Slots written as lists (e.g. `programDetail: [18, 22, 29, …]`) take several nu
 | `homeStories` | Home — three "Ideas into action" stories | 33, 7, 32 |
 | `homeMembershipSplit` | Home — left half of the membership split | 34 |
 | `homeMemberRail` | Home — rotating portrait in the membership panel | 32, 31, 7 |
-| `homeClosingCta` | Home — background of the closing call to action | 30 |
+| `homeClosingCta` | Home — closing section (the pond-ripple sunset) | 11 |
+| `coffeeRoast` / `coffeePour` | Home — coffee-ceremony chapter: photo for stages 1–2 / stages 3–5 | 32 / 31 |
 | `aboutHero` / `aboutWho` / `aboutInset` | About — hero, large photo, inset photo | 32 / 30 / 34 |
 | `programsHero` | Programs — hero | 1 |
 | `programDetail` | Program pages — hero and Programs hover preview, by program order | 18, 22, 29, 28, 27, 13, 11 |
@@ -39,3 +40,5 @@ A program or announcement that carries its own image in the API (`imageUrl`) kee
 1. Resize it (about 2000 px wide, JPEG quality ~78) and save it in `public/images/web/`.
 2. Add a line to `CATALOG` in `images.ts` with the next free number.
 3. Point a slot at that number.
+
+> The coffee cups on the home page are drawn artwork (not photographs), so they have no slot here.

@@ -21,7 +21,6 @@ export interface SiteSettings {
   address?: LocalizedText;
   coordinates?: { lat: number; lng: number };
   social?: Record<string, string>;
-  socialLinks?: { id?: string; platform: string; label?: string; url: string; enabled?: boolean; sortOrder?: number }[];
   hotlines?: string[];
   [k: string]: unknown;
 }
@@ -115,7 +114,7 @@ export interface RegistrationForm {
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 
-export class OhpeaPublicClient {
+export class OpheaPublicClient {
   private baseUrl: string;
   constructor(rawBase: string) {
     this.baseUrl = rawBase.replace(/\/+$/, '');
@@ -191,7 +190,7 @@ export class OhpeaPublicClient {
   sendRegistrationOtp   = (phone: string) => this.call<{ message: string }>('POST', '/public/registrations/otp/send', { json: { phone } });
   verifyRegistrationOtp = (phone: string, code: string) => this.call<{ verified: boolean }>('POST', '/public/registrations/otp/verify', { json: { phone, code } });
   sendContact = (b: { fullName: string; email: string; phone: string; subject: string; message: string }) => this.call<{ message: string }>('POST', '/public/contact', { json: b });
-  subscribeNewsletter = (b: { email: string; name?: string; language?: 'en' | 'om' | 'am' | 'ar' | 'fr' }) => this.call<{ message: string }>('POST', '/public/newsletter', { json: b });
+  subscribeNewsletter = (b: { email: string; name?: string; language?: 'en' | 'om' | 'am' }) => this.call<{ message: string }>('POST', '/public/newsletter', { json: b });
 }
 
 function safeJson<T>(t: string): T | undefined { try { return JSON.parse(t) as T; } catch { return undefined; } }
@@ -207,4 +206,4 @@ if (!envUrl && isProd) {
   );
 }
 
-export const api = new OhpeaPublicClient(envUrl || 'http://localhost:3000/api');
+export const api = new OpheaPublicClient(envUrl || 'http://localhost:3000/api');

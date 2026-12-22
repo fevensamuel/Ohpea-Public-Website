@@ -60,7 +60,9 @@ export const SLOT = {
   homeStories: [33, 7, 32],
   homeMembershipSplit: 34,
   homeMemberRail: [32, 31, 7],
-  homeClosingCta: 30,
+  homeClosingCta: 11,   // Lake Langano at sunset (ripple effect lives on this one)
+  coffeeRoast: 32,
+  coffeePour: 31,
   aboutHero: 32,
   aboutWho: 30,
   aboutInset: 34,

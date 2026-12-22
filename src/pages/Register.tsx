@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
-import { AlertCircle, CheckCircle2, UploadCloud, FileText, Plus, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { AlertCircle, CheckCircle2, UploadCloud, FileText } from 'lucide-react';
 import { useTranslation } from '../i18n/LanguageContext.js';
 import { EditorialShell } from '../components/home/EditorialShell.js';
 import { EditorialPageHero } from '../components/home/EditorialPageHero.js';
@@ -37,221 +37,59 @@ copy.ar = { ...copy.en, official:'استمارة طلب العضوية الرس�
 copy.fr = { ...copy.en, official:'Formulaire officiel de demande d’adhésion', tagline:'Promouvoir l’excellence, l’innovation et l’entrepreneuriat hôtelier en Oromia', intro:'Veuillez remplir toutes les sections applicables. Les champs marqués * sont obligatoires.', s1:'1. Choix de la catégorie d’adhésion', s2:'2. Informations personnelles', s3:'3. Situation professionnelle et commerciale actuelle', s4:'4. Qualifications scolaires', s5:'5. Certifications et licences professionnelles', s6:'6. Expérience professionnelle et entrepreneuriale', s7:'7. Compétences particulières et langues', s8:'8. Domaines d’expertise et intérêts', s9:'9. Cotisations et modalités de paiement', s10:'10. Liste des pièces justificatives', s11:'11. Déclaration et accord', categoryHelp:'Choisissez la catégorie qui décrit le mieux votre rôle actuel dans l’hôtellerie et le tourisme.', professional:'Professionnel de l’hôtellerie', entrepreneur:'Entrepreneur / propriétaire', corporate:'Membre institutionnel', associate:'Membre associé', fullName:'Nom complet', gender:'Genre', male:'Homme', female:'Femme', dob:'Date de naissance', nationality:'Nationalité', nationalId:'Numéro national / Fayda / passeport', phone:'Téléphone principal', secondaryPhone:'Téléphone secondaire / WhatsApp', email:'Adresse e-mail', region:'Région / administration municipale', zone:'Zone / sous-ville', woreda:'Woreda / kebele / numéro de maison', city:'Ville', emergencyName:'Nom du contact d’urgence', relationship:'Lien avec le demandeur', emergencyPhone:'Téléphone d’urgence', alternatePhone:'Autre téléphone d’urgence', employment:'Situation professionnelle actuelle', employed:'Salarié', selfEmployed:'Indépendant / entrepreneur', freelancer:'Consultant indépendant', jobSeeker:'En recherche d’emploi', organization:'Nom de l’organisation / entreprise', jobTitle:'Intitulé du poste', workplace:'Lieu de travail', yearsRole:'Années dans le poste actuel', tin:'Numéro TIN / immatriculation', established:'Année de création et nombre d’employés', industry:'Sous-secteur d’activité', qualification:'Niveau de qualification', field:'Domaine d’études / spécialisation', institution:'Établissement / université', country:'Pays', graduation:'Année d’obtention', certification:'Nom du certificat / licence', issuer:'Organisme émetteur', issueDate:'Date de délivrance', expiryDate:'Date d’expiration', experienceOrg:'Organisation / entreprise', responsibilities:'Responsabilités et réalisations principales', startDate:'Date de début', endDate:'Date de fin', totalYears:'Nombre total d’années d’expérience', languageProficiency:'Niveau de maîtrise linguistique', afaan:'Afaan Oromoo', amharic:'Amharique', english:'Anglais', arabic:'Arabe', french:'Français', technical:'Compétences en logiciels hôteliers et techniques', core:'Compétences spécialisées', expertise:'Domaines d’expertise', interests:'Centres d’intérêt au sein de OHPEA', feeNote:'Veuillez confirmer le tarif actuel auprès du secrétariat OHPEA avant paiement.', feeCategory:'Catégorie d’adhésion', regFee:'Frais d’inscription uniques', annual:'Cotisation annuelle', total:'Total à l’adhésion', bank:'Coordonnées bancaires et paiement mobile', accountHolder:'Titulaire du compte : OHPEA', platform:'Banque / plateforme de paiement', account:'Numéro de compte / identifiant marchand', branch:'Agence / note de paiement', paymentConfirm:'Confirmation du paiement du demandeur', paymentMethod:'Mode de paiement', transfer:'Dépôt / virement bancaire', cash:'Espèces au bureau', bankUsed:'Banque / plateforme utilisée', receipt:'Référence de transaction / reçu', amount:'Montant payé et date', docsHelp:'Joignez des copies lisibles des documents suivants. Formats PDF, JPG et PNG acceptés.', photo:'Photo format passeport', idCopy:'Copie de la pièce d’identité / Fayda / passeport', cv:'CV à jour ou profil de l’entreprise', academicDocs:'Diplômes / certificats TVET', licenses:'Licences professionnelles ou immatriculation', paymentProof:'Preuve de paiement des frais d’adhésion', upload:'Choisir un fichier', noFile:'Aucun fichier sélectionné', declarationText:'Je demande mon adhésion à OHPEA et certifie que les informations fournies sont exactes et complètes. J’accepte de respecter les statuts, le code d’éthique et les règlements de l’association, et de payer les cotisations annuelles.', applicantName:'Nom complet du demandeur', signature:'Signature (saisir le nom complet)', date:'Date', submit:'Envoyer la demande d’adhésion', submitting:'Envoi de la demande…', success:'Demande reçue', successText:'Votre demande officielle d’adhésion a été envoyée avec succès.' };
 
 
-// Complete translations for the expertise/interests options and the remaining
-// category/payment choices. These used to be the last English-only form options.
-Object.assign(copy.om, {
-  expertise1:'Bulchiinsa Hoteelaa fi Resort', expertise2:'Nyaataa fi Dhugaatii / Aartii Nyaataa', expertise3:'Tuurizimii Naannoo fi Aadaa', expertise4:'Abbummaa Daldalaa Keessummeessuu fi Karoora', expertise5:'Gabaa, Maqaa Daldalaa fi Dijitaalaa', expertise6:'Qabeenya Namaa fi Leenjii Hojjettootaa', expertise7:'Mirkaneessa Qulqullinaa fi Muuxannoo Maamilaa', expertise8:'Bulchiinsa Maallaqaa fi Galii', expertise9:'Bulchiinsa Sagantaa fi Konfaransii',
-  interest1:'Walitti Dhufeenya fi Michummaa Daldalaa', interest2:'Guddina Ogummaa fi Leenjii', interest3:'Gorsaa Ogummaa Barbaaduu / Ta’uu', interest4:'Deeggarsa Imaammataa fi Bakka Bu’ummaa Damee', interest5:'Carraa Maallaqaa fi Invastimantii', interest6:'Qorannoo fi Beeksisa Tuurizimii Oromiyaa', interest7:'Hojii Tola Ooltummaa Koreewwan Waldaa', interest8:'Carraa Hojii fi Deeggarsa Kaareraa'
-});
-Object.assign(copy.am, {
-  expertise1:'ሆቴልና ሪዞርት አስተዳደር', expertise2:'ምግብና መጠጥ / የምግብ ጥበብ', expertise3:'ኢኮ-ቱሪዝምና ባህላዊ ቱሪዝም', expertise4:'የመስተንግዶ ሥራ ፈጠራና ዕቅድ', expertise5:'ግብይት፣ ብራንዲንግና ዲጂታል ተሳትፎ', expertise6:'የሰው ኃይልና የሠራተኞች ሥልጠና', expertise7:'የጥራት ማረጋገጫና የደንበኛ ተሞክሮ', expertise8:'የፋይናንስና የገቢ አስተዳደር', expertise9:'የዝግጅትና የኮንፈረንስ አስተዳደር',
-  interest1:'ኔትወርኪንግና የንግድ አጋርነት', interest2:'ሙያዊ እድገትና ወርክሾፖች', interest3:'አማካሪ መፈለግ / አማካሪ መሆን', interest4:'የፖሊሲ ድጋፍና የዘርፉ ውክልና', interest5:'የፋይናንስና ኢንቨስትመንት ተደራሽነት', interest6:'ምርምርና የኦሮሚያ ቱሪዝም ማስተዋወቅ', interest7:'በማህበሩ ኮሚቴዎች የበጎ ፈቃድ አገልግሎት', interest8:'የሥራ ምደባና የሙያ ድጋፍ'
-});
-Object.assign(copy.ar, {
-  hotel:'فندق / منتجع / نُزل', restaurant:'مطعم / مقهى / خدمات الطعام', tour:'وكالة سياحة وسفر', events:'إدارة الفعاليات والمؤتمرات', supply:'سلاسل الإمداد وتقنيات الضيافة', eco:'السياحة البيئية والتراث الثقافي', other:'أخرى', addRows:'أكمل السجلات المطلوبة واترك الصفوف غير المستخدمة فارغة.',
-  expertise1:'إدارة الفنادق والمنتجعات', expertise2:'الأطعمة والمشروبات وفنون الطهي', expertise3:'السياحة البيئية والثقافية', expertise4:'ريادة الأعمال والتخطيط في الضيافة', expertise5:'التسويق والعلامة التجارية والحضور الرقمي', expertise6:'الموارد البشرية وتدريب الموظفين', expertise7:'ضمان الجودة وتجربة العملاء', expertise8:'الإدارة المالية وإدارة الإيرادات', expertise9:'إدارة الفعاليات والمؤتمرات',
-  interest1:'التواصل والشراكات التجارية', interest2:'التطوير المهني وورش العمل', interest3:'طلب الإرشاد أو تقديمه', interest4:'المناصرة والسياسات وتمثيل القطاع', interest5:'الوصول إلى التمويل والاستثمار', interest6:'البحث والترويج لسياحة أوروميا', interest7:'التطوع في لجان الجمعية', interest8:'التوظيف والدعم المهني',
-  associateFee:'عضو منتسب / طالب', professionalFee:'مهني في قطاع الضيافة', entrepreneurFee:'رائد أعمال / صاحب عمل', corporateFee:'عضو مؤسسي', cbo:'بنك التعاون في أوروميا (CBO)', cbe:'البنك التجاري الإثيوبي (CBE)', awash:'بنك أواش', mobileMoney:'الدفع عبر الهاتف (Telebirr / CBE Birr / E-Birr)'
-});
-Object.assign(copy.fr, {
-  hotel:'Hôtel / complexe / lodge', restaurant:'Restaurant / café / traiteur', tour:'Agence de tourisme et de voyage', events:'Gestion d’événements et MICE', supply:'Chaîne d’approvisionnement et technologies hôtelières', eco:'Écotourisme et patrimoine culturel', other:'Autre', addRows:'Complétez les lignes nécessaires et laissez les lignes inutilisées vides.',
-  expertise1:'Gestion des hôtels et complexes', expertise2:'Restauration et arts culinaires', expertise3:'Écotourisme et tourisme culturel', expertise4:'Entrepreneuriat et planification hôtelière', expertise5:'Marketing, marque et présence numérique', expertise6:'Ressources humaines et formation du personnel', expertise7:'Assurance qualité et expérience client', expertise8:'Gestion financière et des revenus', expertise9:'Gestion d’événements et de conférences',
-  interest1:'Réseautage et partenariats commerciaux', interest2:'Développement professionnel et ateliers', interest3:'Rechercher ou devenir mentor', interest4:'Plaidoyer politique et représentation du secteur', interest5:'Accès au financement et à l’investissement', interest6:'Recherche et promotion du tourisme en Oromia', interest7:'Bénévolat au sein des comités de l’association', interest8:'Placement professionnel et accompagnement de carrière',
-  associateFee:'Membre associé / étudiant', professionalFee:'Professionnel de l’hôtellerie', entrepreneurFee:'Entrepreneur / propriétaire', corporateFee:'Membre institutionnel', cbo:'Banque coopérative d’Oromia (CBO)', cbe:'Banque commerciale d’Éthiopie (CBE)', awash:'Awash Bank', mobileMoney:'Paiement mobile (Telebirr / CBE Birr / E-Birr)'
-});
-
-
 copy.en.idType = 'ID Document Type';
 copy.om.idType = 'Gosa Waraqaa Eenyummaa';
 copy.am.idType = 'የመታወቂያ ሰነድ ዓይነት';
 copy.ar.idType = 'نوع وثيقة الهوية';
 copy.fr.idType = 'Type de pièce d’identité';
 
-const uiCopy: Record<string, Record<string, string>> = {
-  en: { registrationLabel:'Registration', annualLabel:'Annual', countryCodePlaceholder:'Country code + number', requiredField:'is required.', emailInvalid:'Enter a valid email address.', ethiopianPhone:'Enter +251 followed by exactly 9 digits (starting with 7 or 9).', internationalPhone:'Enter a valid international number including its country code.', hospitalityServices:'Hospitality Services Business', heritageTourism:'Hospitality & Cultural Heritage', researchTourism:'Research & Oromia Hospitality Promotion', driverLicense:'Driver License', cbo:'Cooperative Bank of Oromia (CBO)', cbe:'Commercial Bank of Ethiopia (CBE)', awash:'Awash Bank', telebirr:'Telebirr', cbeBirr:'CBE Birr', ebirr:'E-Birr', addExperience:'Add Work Experience', serverValidation:'Please correct the following information:', idNumber:'National ID number', idDocument:'Identity document', cvCompanyProfile:'CV or company profile', region:'Region', phone:'Phone number', email:'Email address', membershipCategory:'Membership category', consent:'Declaration', step:'Step', of:'of', progress:'Registration progress', next:'Next', previous:'Previous', remove:'Remove', selectCategoryError:'Please select a membership category.', personalSection:'Personal Information', loadingRegions:'Loading regions…', educationSection:'Education', educationHelp:'Add only the education records you want to include. You can leave this section empty.', educationItem:'Education', addEducation:'Add Education', certificationSection:'Professional Certifications', certificationHelp:'Add certifications or professional licences where applicable.', certificationItem:'Certification', addCertification:'Add Certification', employmentSection:'Employment History', employmentHelp:'Add your previous and current employment records. Use the end-date option only when the role has ended.', experienceItem:'Work Experience', startEmployment:'Employment Start Date', endEmployment:'Employment End Date', currentlyWorking:'Currently working here', languageSection:'Languages & Skills', languageHelp:'Select all languages you speak. No manual language entry is required.', languagesSpoken:'Languages you speak', expertiseSection:'Areas of Expertise & Association Interests', paymentSection:'Membership & Payment Selection', chooseCategory:'Choose Your Membership Category', chooseOneCategory:'Select one category. Your fees are calculated automatically and cannot be edited.', paymentBreakdown:'Your Payment Breakdown', registrationFee:'One-time registration fee', annualFee:'Annual subscription', totalDue:'Total due upon joining', chooseCategoryPrompt:'Choose a membership category to see your payment breakdown.', paymentMethod:'Payment method', choosePayment:'Choose one payment method.', choosePaymentError:'Please select a payment method.', paymentInstructions:'Official Payment Instructions', paymentInstructionsHelp:'Use only payment account details officially confirmed by OHPEA. Verified account numbers and merchant IDs have not been supplied in this website source, so they are intentionally not invented here.', accountConfirm:'Account / merchant details: Confirm with OHPEA Secretariat', paymentReference:'Payment reference / transaction number', paymentDate:'Payment date', amountPaid:'Amount paid (ETB)', paymentConfirmText:'I confirm that the payment information provided is correct.', paymentConfirmError:'Please confirm your payment information.', termsText:'I acknowledge the membership fee and annual subscription terms, including the one-time registration fee and annual subscription shown above.', termsError:'Please acknowledge the membership fee and annual subscription terms.', documentsSection:'Supporting Documents', documentsHelp:'Upload clear copies of the required documents. PDF, JPG and PNG files are accepted. The passport-size photo is optional; the two documents marked * are required.', declarationSection:'Declaration & Agreement', acceptDeclaration:'Please accept the declaration before submitting.', fileTypes:'PDF, JPG, JPEG, PNG', multipleFiles:'Multiple files allowed', oneFile:'One file', required:'is required.', chooseFile:'Please choose a file.', previousStepError:'Please correct the highlighted fields in this section before continuing.', regionsError:'Unable to load regions. Please refresh and try again.', submissionError:'Unable to submit application. Please try again.', reviewFields:'Please review the following fields:', membershipFooter:'Official Membership Registration' },
-  om: { registrationLabel:'Galmee', annualLabel:'Waggaa', countryCodePlaceholder:'Koodii biyya + lakkoofsa', requiredField:'dirqama.', emailInvalid:'Imeelii sirrii galchi.', ethiopianPhone:'+251 booda lakkoofsa 9 sirrii galchi.', internationalPhone:'Lakkoofsa bilbilaa idil-addunyaa sirrii galchi.', hospitalityServices:'Tajaajila Keessummeessuu', heritageTourism:'Keessummeessuu fi Hambaa Aadaa', researchTourism:'Qorannoo fi Beeksisa Tuurizimii Oromiyaa', driverLicense:'Hayyama Konkolaataa', cbo:'Baankii Hojii Gamtaa Oromiyaa (CBO)', cbe:'Baankii Daldala Itoophiyaa (CBE)', awash:'Baankii Awash', telebirr:'Telebirr', cbeBirr:'CBE Birr', ebirr:'E-Birr', addExperience:'Muuxannoo Hojii Dabaluu', serverValidation:'Maaloo odeeffannoo armaan gadii sirreessi:', idNumber:'Lakkoofsa eenyummaa', idDocument:'Waraqaa eenyummaa', cvCompanyProfile:'CV ykn ibsa dhaabbataa', region:'Naannoo', phone:'Lakkoofsa bilbilaa', email:'Imeelii', membershipCategory:'Ramaddii miseensummaa', consent:'Ibsa', step:'Tarkaanfii', of:'keessaa', progress:'Adeemsa galmee', next:'Itti fufi', previous:'Duubatti', remove:'Haqi', selectCategoryError:'Maaloo ramaddii miseensummaa filadhu.', personalSection:'Odeeffannoo Dhuunfaa', loadingRegions:'Naannolee fe’aa…', educationSection:'Barnoota', educationHelp:'Galmee barnootaa dabaluu barbaaddu qofa galchi. Kutaa kana duwwaa dhiisuu dandeessa.', educationItem:'Barnoota', addEducation:'Barnoota Dabaluu', certificationSection:'Ragaa Ogummaa', certificationHelp:'Ragaa ogummaa ykn hayyama hojii yoo qabaatte galchi.', certificationItem:'Ragaa Ogummaa', addCertification:'Ragaa Dabaluu', employmentSection:'Seenaa Hojii', employmentHelp:'Galmee hojii duraanii fi ammaa galchi. Guyyaa xumuraa hojii xumurame qofaaf fayyadami.', experienceItem:'Muuxannoo Hojii', startEmployment:'Guyyaa Jalqaba Hojii', endEmployment:'Guyyaa Xumura Hojii', currentlyWorking:'Ammas asitti hojjechaa jira', languageSection:'Afaanota fi Dandeettii', languageHelp:'Afaanota dubbattu hunda filadhu.', languagesSpoken:'Afaanota dubbattu', expertiseSection:'Damee Muuxannoo fi Fedhii Waldaa', paymentSection:'Miseensummaa fi Kaffaltii', chooseCategory:'Ramaddii Miseensummaa Filadhu', chooseOneCategory:'Ramaddii tokko filadhu. Kaffaltiin ofumaan shallagama.', paymentBreakdown:'Ibsa Kaffaltii Kee', registrationFee:'Kaffaltii galmee yeroo tokkoo', annualFee:'Kaffaltii waggaa', totalDue:'Waliigala yeroo makamu', chooseCategoryPrompt:'Ibsa kaffaltii argachuuf ramaddii miseensummaa filadhu.', paymentMethod:'Mala kaffaltii', choosePayment:'Mala kaffaltii tokko filadhu.', choosePaymentError:'Maaloo mala kaffaltii filadhu.', paymentInstructions:'Qajeelfama Kaffaltii Sirnaawaa', paymentInstructionsHelp:'Odeeffannoo herrega kaffaltii OHPEA’n mirkaneesse qofa fayyadami. Lakkoofsi herregaa fi merchant ID mirkanaa’e hin kennamne.', accountConfirm:'Odeeffannoo herregaa: Waajjira OHPEA irraa mirkaneeffadhu', paymentReference:'Lakkoofsa ragaa kaffaltii', paymentDate:'Guyyaa kaffaltii', amountPaid:'Maallaqa kaffalame (ETB)', paymentConfirmText:'Odeeffannoon kaffaltii kenne sirrii ta’uu nan mirkaneessa.', paymentConfirmError:'Maaloo odeeffannoo kaffaltii mirkaneessi.', termsText:'Kaffaltii galmee yeroo tokkoo fi kaffaltii waggaa armaan olitti ibsame nan fudhadha.', termsError:'Maaloo waliigaltee kaffaltii fudhadhu.', documentsSection:'Sanadoota Deeggarsaa', documentsHelp:'Koppii sanadoota barbaachisoo ifa ta’an fe’i. PDF, JPG fi PNG ni fudhatama. Suuraan paaspoortii filannoo dha; sanadoonni * dirqama.', declarationSection:'Ibsa fi Waliigaltee', acceptDeclaration:'Maaloo ibsa fudhadhu.', fileTypes:'PDF, JPG, JPEG, PNG', multipleFiles:'Faayiloota hedduu', oneFile:'Faayila tokko', required:'dirqama.', chooseFile:'Maaloo faayila filadhu.', previousStepError:'Maaloo dogoggora kutaa kanaa sirreessi.', regionsError:'Naannolee fe’uun hin danda’amne. Maaloo irra deebi’i.', submissionError:'Galmee erguun hin danda’amne. Maaloo irra deebi’i.', reviewFields:'Maaloo dirreewwan kana ilaali:', membershipFooter:'Galmee Miseensummaa Sirnaawaa' },
-  am: { registrationLabel:'የምዝገባ', annualLabel:'ዓመታዊ', countryCodePlaceholder:'የአገር ኮድ + ቁጥር', requiredField:'ያስፈልጋል።', emailInvalid:'ትክክለኛ ኢሜይል ያስገቡ።', ethiopianPhone:'ከ+251 በኋላ በትክክል 9 አሃዞችን ያስገቡ።', internationalPhone:'ትክክለኛ ዓለም አቀፍ ስልክ ቁጥር ያስገቡ።', hospitalityServices:'የመስተንግዶ አገልግሎት ንግድ', heritageTourism:'መስተንግዶና ባህላዊ ቅርስ', researchTourism:'ምርምርና የኦሮሚያ ቱሪዝም ማስተዋወቅ', driverLicense:'የመንጃ ፈቃድ', cbo:'የኦሮሚያ ህብረት ሥራ ባንክ (CBO)', cbe:'የኢትዮጵያ ንግድ ባንክ (CBE)', awash:'አዋሽ ባንክ', telebirr:'ቴሌብር', cbeBirr:'CBE ብር', ebirr:'ኢ-ብር', addExperience:'የሥራ ልምድ ጨምር', serverValidation:'እባክዎ የሚከተለውን መረጃ ያስተካክሉ፡', idNumber:'የመታወቂያ ቁጥር', idDocument:'የመታወቂያ ሰነድ', cvCompanyProfile:'CV ወይም የድርጅት መገለጫ', region:'ክልል', phone:'ስልክ ቁጥር', email:'ኢሜይል', membershipCategory:'የአባልነት ምድብ', consent:'መግለጫ', step:'ደረጃ', of:'ከ', progress:'የምዝገባ ሂደት', next:'ቀጣይ', previous:'ተመለስ', remove:'አስወግድ', selectCategoryError:'እባክዎ የአባልነት ምድብ ይምረጡ።', personalSection:'የግል መረጃ', loadingRegions:'ክልሎችን በመጫን ላይ…', educationSection:'ትምህርት', educationHelp:'ማካተት የሚፈልጉትን የትምህርት መዝገቦች ብቻ ያክሉ።', educationItem:'ትምህርት', addEducation:'ትምህርት ጨምር', certificationSection:'የሙያ ሰርተፊኬቶች', certificationHelp:'የሙያ ሰርተፊኬቶችን ወይም ፈቃዶችን ያክሉ።', certificationItem:'ሰርተፊኬት', addCertification:'ሰርተፊኬት ጨምር', employmentSection:'የሥራ ታሪክ', employmentHelp:'የቀድሞና የአሁኑን የሥራ መዝገቦች ያክሉ።', experienceItem:'የሥራ ልምድ', startEmployment:'የሥራ መጀመሪያ ቀን', endEmployment:'የሥራ ማብቂያ ቀን', currentlyWorking:'አሁንም እዚህ እየሰራሁ ነው', languageSection:'ቋንቋዎችና ክህሎቶች', languageHelp:'የሚናገሩትን ቋንቋዎች ሁሉ ይምረጡ።', languagesSpoken:'የሚናገሯቸው ቋንቋዎች', expertiseSection:'የሙያ ዘርፎችና የማህበሩ ፍላጎቶች', paymentSection:'አባልነትና ክፍያ', chooseCategory:'የአባልነት ምድብ ይምረጡ', chooseOneCategory:'አንድ ምድብ ይምረጡ። ክፍያው በራስ-ሰር ይሰላል።', paymentBreakdown:'የክፍያ ዝርዝር', registrationFee:'የአንድ ጊዜ ምዝገባ ክፍያ', annualFee:'ዓመታዊ ክፍያ', totalDue:'ሲቀላቀሉ የሚከፈል ጠቅላላ', chooseCategoryPrompt:'የክፍያ ዝርዝር ለማየት ምድብ ይምረጡ።', paymentMethod:'የክፍያ ዘዴ', choosePayment:'አንድ የክፍያ ዘዴ ይምረጡ።', choosePaymentError:'እባክዎ የክፍያ ዘዴ ይምረጡ።', paymentInstructions:'ይፋዊ የክፍያ መመሪያዎች', paymentInstructionsHelp:'በOHPEA የተረጋገጡ የክፍያ መለያ ዝርዝሮችን ብቻ ይጠቀሙ።', accountConfirm:'የመለያ ዝርዝር፡ ከOHPEA ጽሕፈት ቤት ያረጋግጡ', paymentReference:'የግብይት / ደረሰኝ ቁጥር', paymentDate:'የክፍያ ቀን', amountPaid:'የተከፈለ መጠን (ETB)', paymentConfirmText:'ያቀረብኩት የክፍያ መረጃ ትክክል መሆኑን አረጋግጣለሁ።', paymentConfirmError:'እባክዎ የክፍያ መረጃዎን ያረጋግጡ።', termsText:'ከላይ የተገለጹትን የምዝገባና ዓመታዊ ክፍያ ውሎች እቀበላለሁ።', termsError:'እባክዎ የአባልነት ክፍያ ውሎችን ይቀበሉ።', documentsSection:'የድጋፍ ሰነዶች', documentsHelp:'ግልጽ የሰነዶች ቅጂዎችን ይጫኑ። PDF፣ JPG እና PNG ይቀበላሉ።', declarationSection:'መግለጫና ስምምነት', acceptDeclaration:'እባክዎ መግለጫውን ይቀበሉ።', fileTypes:'PDF, JPG, JPEG, PNG', multipleFiles:'ብዙ ፋይሎች', oneFile:'አንድ ፋይል', required:'ያስፈልጋል።', chooseFile:'እባክዎ ፋይል ይምረጡ።', previousStepError:'እባክዎ በዚህ ክፍል ያሉ ስህተቶችን ያስተካክሉ።', regionsError:'ክልሎችን መጫን አልተቻለም። እባክዎ ያድሱ።', submissionError:'ማመልከቻውን መላክ አልተቻለም።', reviewFields:'እባክዎ የሚከተሉትን መስኮች ይመልከቱ፡', membershipFooter:'ይፋዊ የአባልነት ምዝገባ' },
-  ar: { registrationLabel:'التسجيل', annualLabel:'سنوي', countryCodePlaceholder:'رمز الدولة + الرقم', requiredField:'مطلوب.', emailInvalid:'أدخل بريداً إلكترونياً صالحاً.', ethiopianPhone:'أدخل +251 متبوعاً بتسعة أرقام بالضبط.', internationalPhone:'أدخل رقم هاتف دولياً صالحاً مع رمز الدولة.', hospitalityServices:'أعمال خدمات الضيافة', heritageTourism:'الضيافة والتراث الثقافي', researchTourism:'البحث والترويج لسياحة أوروميا', driverLicense:'رخصة قيادة', cbo:'بنك التعاون في أوروميا (CBO)', cbe:'البنك التجاري الإثيوبي (CBE)', awash:'بنك أواش', telebirr:'تليبير', cbeBirr:'CBE Birr', ebirr:'E-Birr', addExperience:'إضافة خبرة عملية', serverValidation:'يرجى تصحيح المعلومات التالية:', idNumber:'رقم الهوية', idDocument:'وثيقة الهوية', cvCompanyProfile:'السيرة الذاتية أو ملف الشركة', region:'المنطقة', phone:'رقم الهاتف', email:'البريد الإلكتروني', membershipCategory:'فئة العضوية', consent:'الإقرار', step:'الخطوة', of:'من', progress:'تقدم التسجيل', next:'التالي', previous:'السابق', remove:'إزالة', selectCategoryError:'يرجى اختيار فئة العضوية.', personalSection:'المعلومات الشخصية', loadingRegions:'جارٍ تحميل المناطق…', educationSection:'التعليم', educationHelp:'أضف سجلات التعليم التي تريد تضمينها فقط. يمكنك ترك هذا القسم فارغاً.', educationItem:'التعليم', addEducation:'إضافة تعليم', certificationSection:'الشهادات المهنية', certificationHelp:'أضف الشهادات أو التراخيص المهنية عند الاقتضاء.', certificationItem:'الشهادة', addCertification:'إضافة شهادة', employmentSection:'السجل الوظيفي', employmentHelp:'أضف سجلات عملك السابقة والحالية.', experienceItem:'الخبرة العملية', startEmployment:'تاريخ بدء العمل', endEmployment:'تاريخ انتهاء العمل', currentlyWorking:'أعمل هنا حالياً', languageSection:'اللغات والمهارات', languageHelp:'اختر جميع اللغات التي تتحدثها.', languagesSpoken:'اللغات التي تتحدثها', expertiseSection:'مجالات الخبرة واهتمامات الجمعية', paymentSection:'العضوية والدفع', chooseCategory:'اختر فئة العضوية', chooseOneCategory:'اختر فئة واحدة. تُحسب الرسوم تلقائياً.', paymentBreakdown:'تفاصيل الدفع', registrationFee:'رسوم التسجيل لمرة واحدة', annualFee:'الاشتراك السنوي', totalDue:'الإجمالي عند الانضمام', chooseCategoryPrompt:'اختر فئة العضوية لعرض تفاصيل الرسوم.', paymentMethod:'طريقة الدفع', choosePayment:'اختر طريقة دفع واحدة.', choosePaymentError:'يرجى اختيار طريقة الدفع.', paymentInstructions:'تعليمات الدفع الرسمية', paymentInstructionsHelp:'استخدم فقط تفاصيل الدفع التي أكدتها OHPEA رسمياً. لم يتم توفير أرقام حسابات أو معرفات تاجر موثقة.', accountConfirm:'تفاصيل الحساب: يرجى التأكيد مع أمانة OHPEA', paymentReference:'مرجع المعاملة / رقم الإيصال', paymentDate:'تاريخ الدفع', amountPaid:'المبلغ المدفوع (ETB)', paymentConfirmText:'أؤكد صحة معلومات الدفع المقدمة.', paymentConfirmError:'يرجى تأكيد معلومات الدفع.', termsText:'أقر برسوم العضوية والاشتراك السنوي الموضحين أعلاه.', termsError:'يرجى الموافقة على شروط رسوم العضوية والاشتراك السنوي.', documentsSection:'المستندات الداعمة', documentsHelp:'ارفع نسخاً واضحة من المستندات المطلوبة. تُقبل ملفات PDF وJPG وPNG. الصورة الشخصية اختيارية، والوثيقتان المحددتان بعلامة * إلزاميتان.', declarationSection:'الإقرار والاتفاقية', acceptDeclaration:'يرجى قبول الإقرار قبل الإرسال.', fileTypes:'PDF, JPG, JPEG, PNG', multipleFiles:'يمكن اختيار ملفات متعددة', oneFile:'ملف واحد', required:'مطلوب.', chooseFile:'يرجى اختيار ملف.', previousStepError:'يرجى تصحيح الحقول المحددة في هذا القسم.', regionsError:'تعذر تحميل المناطق. يرجى التحديث والمحاولة مجدداً.', submissionError:'تعذر إرسال الطلب. يرجى المحاولة مجدداً.', reviewFields:'يرجى مراجعة الحقول التالية:', membershipFooter:'طلب العضوية الرسمي' },
-  fr: { registrationLabel:'Inscription', annualLabel:'Annuel', countryCodePlaceholder:'Indicatif pays + numéro', requiredField:'est obligatoire.', emailInvalid:'Saisissez une adresse e-mail valide.', ethiopianPhone:'Saisissez +251 suivi exactement de 9 chiffres.', internationalPhone:'Saisissez un numéro international valide avec son indicatif.', hospitalityServices:'Entreprise de services hôteliers', heritageTourism:'Hôtellerie et patrimoine culturel', researchTourism:'Recherche et promotion du tourisme en Oromia', driverLicense:'Permis de conduire', cbo:'Banque coopérative d’Oromia (CBO)', cbe:'Banque commerciale d’Éthiopie (CBE)', awash:'Awash Bank', telebirr:'Telebirr', cbeBirr:'CBE Birr', ebirr:'E-Birr', addExperience:'Ajouter une expérience', serverValidation:'Veuillez corriger les informations suivantes :', idNumber:'Numéro d’identité', idDocument:'Pièce d’identité', cvCompanyProfile:'CV ou profil de l’entreprise', region:'Région', phone:'Téléphone', email:'Adresse e-mail', membershipCategory:'Catégorie d’adhésion', consent:'Déclaration', step:'Étape', of:'sur', progress:'Progression de l’inscription', next:'Suivant', previous:'Précédent', remove:'Supprimer', selectCategoryError:'Veuillez choisir une catégorie d’adhésion.', personalSection:'Informations personnelles', loadingRegions:'Chargement des régions…', educationSection:'Formation', educationHelp:'Ajoutez uniquement les formations à inclure. Cette section peut rester vide.', educationItem:'Formation', addEducation:'Ajouter une formation', certificationSection:'Certifications professionnelles', certificationHelp:'Ajoutez vos certifications ou licences professionnelles, le cas échéant.', certificationItem:'Certification', addCertification:'Ajouter une certification', employmentSection:'Expérience professionnelle', employmentHelp:'Ajoutez vos expériences professionnelles actuelles et précédentes.', experienceItem:'Expérience', startEmployment:'Date de début', endEmployment:'Date de fin', currentlyWorking:'Je travaille toujours ici', languageSection:'Langues et compétences', languageHelp:'Sélectionnez toutes les langues que vous parlez.', languagesSpoken:'Langues parlées', expertiseSection:'Domaines d’expertise et intérêts associatifs', paymentSection:'Adhésion et paiement', chooseCategory:'Choisissez votre catégorie d’adhésion', chooseOneCategory:'Choisissez une catégorie. Les frais sont calculés automatiquement.', paymentBreakdown:'Détail de votre paiement', registrationFee:'Frais d’inscription uniques', annualFee:'Cotisation annuelle', totalDue:'Total à régler à l’adhésion', chooseCategoryPrompt:'Choisissez une catégorie pour afficher les frais.', paymentMethod:'Mode de paiement', choosePayment:'Choisissez un seul mode de paiement.', choosePaymentError:'Veuillez choisir un mode de paiement.', paymentInstructions:'Instructions officielles de paiement', paymentInstructionsHelp:'Utilisez uniquement les coordonnées de paiement officiellement confirmées par OHPEA. Aucun numéro de compte vérifié n’a été fourni.', accountConfirm:'Coordonnées du compte : confirmer auprès du secrétariat OHPEA', paymentReference:'Référence de transaction / reçu', paymentDate:'Date du paiement', amountPaid:'Montant payé (ETB)', paymentConfirmText:'Je confirme l’exactitude des informations de paiement fournies.', paymentConfirmError:'Veuillez confirmer les informations de paiement.', termsText:'Je reconnais les frais d’inscription uniques et la cotisation annuelle indiqués ci-dessus.', termsError:'Veuillez accepter les conditions des frais d’adhésion.', documentsSection:'Documents justificatifs', documentsHelp:'Téléversez des copies lisibles des documents requis. PDF, JPG et PNG acceptés. La photo est facultative ; les deux documents marqués * sont obligatoires.', declarationSection:'Déclaration et accord', acceptDeclaration:'Veuillez accepter la déclaration avant l’envoi.', fileTypes:'PDF, JPG, JPEG, PNG', multipleFiles:'Plusieurs fichiers autorisés', oneFile:'Un fichier', required:'est obligatoire.', chooseFile:'Veuillez choisir un fichier.', previousStepError:'Veuillez corriger les champs signalés dans cette section.', regionsError:'Impossible de charger les régions. Veuillez actualiser la page.', submissionError:'Impossible d’envoyer la demande. Veuillez réessayer.', reviewFields:'Veuillez vérifier les champs suivants :', membershipFooter:'Demande officielle d’adhésion' }
-};
-
-
 const input = 'w-full min-w-0 rounded-none border-0 border-b border-ink/30 bg-transparent px-0.5 py-2.5 text-[15px] text-ink outline-none transition placeholder:text-ink/35 focus:border-ink';
 const label = 'mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55';
-const sectionTitle = 'font-display text-3xl leading-tight text-ink md:text-4xl';
-const card = 'rounded-xl border border-ink/15 bg-white/70 p-4 transition hover:border-ink/40';
-const feeOptions = [
-  { value: 'Associate', titleKey: 'associateFee', registration: 200, annual: 500 },
-  { value: 'Professional', titleKey: 'professionalFee', registration: 500, annual: 1500 },
-  { value: 'Entrepreneur', titleKey: 'entrepreneurFee', registration: 1000, annual: 3000 },
-  { value: 'Corporate', titleKey: 'corporateFee', registration: 2500, annual: 10000 },
-];
-const paymentMethods: [string, string][] = [['CBO','cbo'],['CBE','cbe'],['Awash Bank','awash'],['Telebirr','telebirr'],['CBE Birr','cbeBirr'],['E-Birr','ebirr']];
-const stepTitles = [
-  'Membership & Personal Information', 'Current Employment & Business Status', 'Education', 'Professional Certifications',
-  'Employment History', 'Languages & Skills', 'Expertise & Association Interests', 'Membership & Payment', 'Documents & Declaration'
-];
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="space-y-6 border-t border-ink/15 pt-10 first:border-t-0 first:pt-0"><h2 className="font-display text-3xl leading-tight text-ink md:text-4xl">{title}</h2>{children}</section>;
 
 export const Register: React.FC = () => {
   const { t, language, isRtl } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
-  const [serverFieldErrors, setServerFieldErrors] = useState<Record<string, string>>({});
-  const [stepValidationError, setStepValidationError] = useState('');
   const [regions, setRegions] = useState<Region[]>([]);
   const [regionsLoading, setRegionsLoading] = useState(true);
   const [regionsError, setRegionsError] = useState('');
-  const [step, setStep] = useState(0);
 
   useEffect(() => {
     let active = true;
-    api.getRegions().then((items) => { if (active && Array.isArray(items)) setRegions(items); })
-      .catch(() => { if (active) setRegionsError(tr('regionsError')); })
+    api.getRegions()
+      .then((items) => { if (active && Array.isArray(items)) setRegions(items); })
+      .catch(() => { if (active) setRegionsError('Unable to load regions. Please refresh and try again.'); })
       .finally(() => { if (active) setRegionsLoading(false); });
     return () => { active = false; };
   }, []);
-
-  const { register, handleSubmit, watch, trigger, setValue, control, formState: { errors } } = useForm<Record<string, any>>({
-    mode: 'onChange', reValidateMode: 'onChange', shouldUnregister: false,
-    defaultValues: {
-      membershipCategory: '', gender: '', idType: 'fayda', employmentStatus: '', declaration: false,
-      paymentInformationConfirmed: false, membershipTermsAccepted: false,
-      education: [], certifications: [], experience: [], languagesKnown: [], paymentMethod: '',
-      phone: '', secondaryPhone: '', emergencyContactPhone: '', alternateEmergencyPhone: '',
-    },
-  });
-  const educationArray = useFieldArray({ control, name: 'education' });
-  const certificationArray = useFieldArray({ control, name: 'certifications' });
-  const experienceArray = useFieldArray({ control, name: 'experience' });
+  // The field helpers below are declared inside this component. Declared as plain arrow functions they get a new
+  // identity on every render, so React unmounts/remounts their <input>s and the selected files (and typing focus)
+  // are lost. `live` keeps one stable component per helper that always renders with the latest closure.
+  const latestRender = useRef<Record<string, (p: any) => React.ReactElement>>({});
+  const stableComponents = useRef<Record<string, React.FC<any>>>({});
+  const live = <P,>(key: string, render: (p: P) => React.ReactElement): React.FC<P> => {
+    latestRender.current[key] = render;
+    if (!stableComponents.current[key]) stableComponents.current[key] = (props: P) => latestRender.current[key](props);
+    return stableComponents.current[key] as React.FC<P>;
+  };
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<Record<string, any>>({ defaultValues: { membershipCategory: '', gender: '', idType: 'fayda', employmentStatus: 'Employed', declaration: false } });
   const lang = copy[language] || copy.en;
-  const tr = (key: string) => uiCopy[language]?.[key] || t(`register.${key}`, '') || lang[key] || copy.en[key] || key;
-  const nationality = String(watch('nationality') || '');
-  const isEthiopian = /ethiop/i.test(nationality);
-  const selectedCategory = String(watch('membershipCategory') || '');
-  const selectedFee = feeOptions.find((item) => item.value === selectedCategory);
-  const money = (amount: number) => `${amount.toLocaleString('en-US')} ETB`;
-
-  // Keep the +251 prefix synchronized for every phone field. Inputs are rendered directly
-  // in this component (not as nested component types), so React never remounts them per keystroke.
-  useEffect(() => {
-    if (!isEthiopian) return;
-    (['phone', 'secondaryPhone', 'emergencyContactPhone', 'alternateEmergencyPhone'] as const).forEach((name) => {
-      const current = String(watch(name) || '');
-      if (!current) setValue(name, '+251', { shouldValidate: false });
-      else if (!current.startsWith('+251')) {
-        const digits = current.replace(/\D/g, '').replace(/^251/, '').slice(0, 9);
-        setValue(name, `+251${digits}`, { shouldValidate: false });
-      }
-    });
-  }, [isEthiopian, setValue, watch]);
-
-  const regionOptions: [string, string][] = regions.map((region) => {
-    const localized = region.name;
-    const name = typeof localized === 'string' ? localized : localized?.[language as keyof typeof localized] || localized?.en || localized?.om || localized?.am || region.id;
-    return [region.id, name] as [string, string];
-  });
-  const categories: [string, string][] = [['Professional', tr('professional')], ['Entrepreneur', tr('entrepreneur')], ['Corporate', tr('corporate')], ['Associate', tr('associate')]];
-  const industries: [string, string][] = [['Hotel / Resort / Lodge', tr('hotel')], ['Restaurant / Cafe / Catering', tr('restaurant')], [tr('hospitalityServices'), tr('hospitalityServices')], ['Event Management & MICE', tr('events')], ['Hospitality Education & Training', tr('education')], ['Supply Chain / Hospitality Tech', tr('supply')], [tr('heritageTourism'), tr('heritageTourism')], ['Other', tr('other')]];
-  const expertise: [string, string][] = [['Hotel & Resort Operations', tr('expertise1')], ['Food & Beverage / Culinary Arts', tr('expertise2')], [tr('heritageTourism'), tr('heritageTourism')], ['Hospitality Entrepreneurship & Planning', tr('expertise4')], ['Marketing, Branding & Digital Presence', tr('expertise5')], ['Human Resources & Staff Training', tr('expertise6')], ['Quality Assurance & Customer Experience', tr('expertise7')], ['Financial & Revenue Management', tr('expertise8')], ['Event & Conference Management', tr('expertise9')], ['Other', tr('other')]];
-  const interests: [string, string][] = [['Networking & Business Partnerships', tr('interest1')], ['Professional Development & Workshops', tr('interest2')], ['Mentorship', tr('interest3')], ['Policy Advocacy & Industry Representation', tr('interest4')], ['Access to Finance & Investment', tr('interest5')], [tr('researchTourism'), tr('researchTourism')], ['Volunteering on Association Committees', tr('interest7')], ['Job Placement & Career Support', tr('interest8')]];
-  const languages: [string, string][] = [['Afaan Oromoo', tr('afaan')], ['Amharic', tr('amharic')], ['English', tr('english')], ['Arabic', tr('arabic')], ['French', tr('french')], ['Other', tr('other')]];
-
-  const renderField = (name: string, title: string, options: { type?: string; required?: boolean; placeholder?: string; min?: string; max?: string } = {}) => {
-    const { type = 'text', required = false, placeholder = '', min, max } = options;
-    const fieldError = (errors as any)[name];
-    return <label className="block min-w-0" key={name}>
-      <span className={label}>{title}{required && <b className="text-ochre-dark"> *</b>}</span>
-      <input {...register(name, { required: required ? `${title} ${tr('required')}` : false, ...(type === 'email' ? { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: tr('emailInvalid') } } : {}) })} type={type} min={min} max={max} placeholder={placeholder} aria-invalid={Boolean(fieldError)} className={`${input} ${fieldError ? 'border-red-600 focus:border-red-600' : ''}`} />
-      {fieldError && <span role="alert" className="mt-1 block text-xs text-red-700">{String(fieldError.message || `${title} ${tr('required')}`)}</span>}
-    </label>;
-  };
-
-  const renderPhone = (name: string, title: string, required = false) => {
-    const fieldError = (errors as any)[name];
-    const registration = register(name, {
-      required: required ? `${title} ${tr('required')}` : false,
-      validate: (value: string) => {
-        if (!value) return required ? `${title} ${tr('required')}` : true;
-        if (isEthiopian) return /^\+251[79]\d{8}$/.test(value) || tr('ethiopianPhone');
-        return /^\+[1-9]\d{6,14}$/.test(value) || tr('internationalPhone');
-      },
-    });
-    return <label className="block min-w-0" key={name}>
-      <span className={label}>{title}{required && <b className="text-ochre-dark"> *</b>}</span>
-      <input type="tel" inputMode="tel" autoComplete="tel" placeholder={isEthiopian ? '+2519XXXXXXXX' : tr('countryCodePlaceholder')} {...registration}
-        onChange={(event) => {
-          let value = event.currentTarget.value;
-          if (isEthiopian) {
-            const digits = value.replace(/\D/g, '').replace(/^251/, '').slice(0, 9);
-            value = `+251${digits}`;
-          } else {
-            value = value.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '').slice(0, 16);
-          }
-          event.currentTarget.value = value;
-          registration.onChange(event);
-        }}
-        aria-invalid={Boolean(fieldError)} className={`${input} ${fieldError ? 'border-red-600 focus:border-red-600' : ''}`} />
-      {fieldError && <span role="alert" className="mt-1 block text-xs text-red-700">{String(fieldError.message)}</span>}
-    </label>;
-  };
-
-  const renderSelect = (name: string, title: string, options: [string, string][], required = false) => {
-    const fieldError = (errors as any)[name];
-    return <label className="block min-w-0" key={name}><span className={label}>{title}{required && <b className="text-ochre-dark"> *</b>}</span>
-      <select {...register(name, { required: required ? `${title} ${tr('required')}` : false })} className={`${input} ${fieldError ? 'border-red-600' : ''}`} aria-invalid={Boolean(fieldError)}><option value="">{t('common.selectOption', 'Select an option')}</option>{options.map(([value, titleText]) => <option key={value} value={value}>{titleText}</option>)}</select>
-      {fieldError && <span role="alert" className="mt-1 block text-xs text-red-700">{String(fieldError.message || `${title} ${tr('required')}`)}</span>}</label>;
-  };
-  const renderTextArea = (name: string, title: string) => <label className="block min-w-0"><span className={label}>{title}</span><textarea {...register(name)} rows={3} className={`${input} resize-y`} /></label>;
-  const renderChecks = (name: string, title: string, options: [string, string][]) => <fieldset className="space-y-2"><legend className={label}>{title}</legend><div className="grid gap-2 sm:grid-cols-2">{options.map(([value, text]) => <label key={value} className="flex items-start gap-2 border border-ink/15 p-3 text-sm text-ink/80 transition hover:border-ink/40"><input type="checkbox" value={value} {...register(name)} className="mt-0.5 accent-olive"/><span>{text}</span></label>)}</div></fieldset>;
-
-  const renderFile = (name: string, title: string, required = false, multiple = false) => {
-    const fieldError = (errors as any)[name];
+  const tr = (key: string) => lang[key] || copy.en[key] || t(`register.${key}`, key);
+  const Field = live('Field', ({ name, title, type = 'text', required = false, placeholder = '' }: { name: string; title: string; type?: string; required?: boolean; placeholder?: string }) => <label className="flex h-full flex-col justify-end"><span className={label}>{title}{required && <b className="text-ochre-dark"> *</b>}</span><input {...register(name, { required: required ? `${title} is required` : false })} type={type} placeholder={placeholder} className={input} /></label>);
+  const Select = live('Select', ({ name, title, options, required = false }: { name: string; title: string; options: [string, string][]; required?: boolean }) => <label className="flex h-full flex-col justify-end"><span className={label}>{title}{required && <b className="text-ochre-dark"> *</b>}</span><select {...register(name, { required })} className={input}><option value="">{t('common.selectOption', 'Select an option')}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>);
+  const TextArea = live('TextArea', ({ name, title, rows = 2 }: { name: string; title: string; rows?: number }) => <label className="flex h-full flex-col justify-end"><span className={label}>{title}</span><textarea {...register(name)} rows={rows} className={input} /></label>);
+  const CheckGroup = live('CheckGroup', ({ name, title, options }: { name: string; title: string; options: [string, string][] }) => <fieldset><legend className={label}>{title}</legend><div className="grid gap-2 sm:grid-cols-2">{options.map(([v, l]) => <label key={v} className="flex items-start gap-2 border border-ink/15 p-3 text-sm text-ink/80 transition hover:border-ink/40"><input type="checkbox" value={v} {...register(name)} className="mt-0.5 accent-olive"/><span>{l}</span></label>)}</div></fieldset>);
+  const FileSlot = live('FileSlot', ({ name, title, multiple = false, required = false }: { name: string; title: string; multiple?: boolean; required?: boolean }) => {
     const files = watch(name) as FileList | undefined;
-    return <div className="min-w-0" key={name}>
-      <label className={`flex cursor-pointer flex-col gap-2 border border-dashed ${fieldError ? 'border-red-600 bg-red-50/70' : 'border-ink/35 bg-sand/60'} p-4 transition hover:border-ochre focus-within:border-ochre`}>
-        <span className="flex items-center gap-2 text-sm font-semibold text-ink"><UploadCloud className="h-5 w-5 text-olive"/>{title}{required && <b className="text-ochre-dark"> *</b>}</span>
-        <span className="text-xs text-ink/55">{tr('fileTypes')}{multiple ? ` · ${tr('multipleFiles')}` : ` · ${tr('oneFile')}`}</span>
-        <span className="flex items-center gap-2 break-all text-xs font-semibold text-olive"><FileText className="h-4 w-4 shrink-0"/>{files?.length ? Array.from(files).map((file) => file.name).join(', ') : tr('upload')}</span>
-        <input type="file" accept=".pdf,.jpg,.jpeg,.png" multiple={multiple}
-          {...register(name, { validate: required ? () => {
-            const element = document.querySelector(`input[name="${name}"]`) as HTMLInputElement | null;
-            return Boolean(element?.files && element.files.length > 0) || `${title} ${tr('required')} ${tr('chooseFile')}`;
-          } : undefined })} className="sr-only" aria-invalid={Boolean(fieldError)} />
-      </label>
-      {fieldError && <p role="alert" className="mt-2 flex items-start gap-1 text-xs font-medium text-red-700"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0"/>{String(fieldError.message || `${title} ${tr('required')} ${tr('chooseFile')}`)}</p>}
-    </div>;
-  };
-
-  const renderAddButton = (onClick: () => void, text: string) => <button type="button" onClick={onClick} className="inline-flex items-center gap-2 border border-ink/30 px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-ink hover:bg-sand"><Plus className="h-4 w-4"/>{text}</button>;
-  const renderRemove = (onClick: () => void) => <button type="button" onClick={onClick} className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-900"><Trash2 className="h-3.5 w-3.5"/>{tr('remove')}</button>;
-
+    return <label className="flex cursor-pointer flex-col gap-2 border border-dashed border-ink/35 bg-sand/60 p-4 transition hover:border-ochre focus-within:border-ochre"><span className="flex items-center gap-2 text-sm font-semibold text-ink"><UploadCloud className="h-5 w-5 text-olive"/>{title}{required && <b className="text-ochre-dark"> *</b>}</span><span className="text-xs text-ink/55">PDF, JPG, JPEG, PNG · {multiple ? 'Multiple files allowed' : 'One file'}</span><span className="flex items-center gap-2 text-xs font-semibold text-olive"><FileText className="h-4 w-4"/>{files?.length ? Array.from(files).map(f => f.name).join(', ') : tr('upload')}</span><input type="file" accept=".pdf,.jpg,.jpeg,.png" multiple={multiple} {...register(name, { required })} className="sr-only"/></label>;
+  });
   const onSubmit = async (values: Record<string, any>) => {
-    setBusy(true); setError(''); setServerFieldErrors({});
-    const formElement = document.getElementById('official-ohpea-form') as HTMLFormElement | null;
-    const payload = new FormData();
-    if (formElement) {
-      const formData = new FormData(formElement);
-      formData.forEach((value, key) => payload.append(key, value));
-    }
-    const languageCode = ['en', 'om', 'am', 'ar', 'fr'].includes(language) ? language : 'en';
-    const toJsonSafe = (value: unknown): unknown => {
-      if (typeof File !== 'undefined' && value instanceof File) return undefined;
-      if (typeof FileList !== 'undefined' && value instanceof FileList) return undefined;
-      if (Array.isArray(value)) return value.map(toJsonSafe).filter((item) => item !== undefined);
-      if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, toJsonSafe(item)]).filter(([, item]) => item !== undefined));
-      return value;
-    };
-    const officialData = toJsonSafe({
-      ...values, preferredLanguage: languageCode, regionId: values.region || '', region: values.region || '',
-      idType: values.idType || 'fayda', idNumber: values.nationalId || '',
-      educationRecords: values.education || [], certificationRecords: values.certifications || [], experienceRecords: values.experience || [],
-      languageProficiency: { selectedLanguages: values.languagesKnown || [], other: values.otherLanguage || '' },
-      paymentMethods: values.paymentMethod ? [values.paymentMethod] : [],
-      registrationFee: selectedFee?.registration ?? 0, annualSubscription: selectedFee?.annual ?? 0,
-      totalDueUponJoining: selectedFee ? selectedFee.registration + selectedFee.annual : 0,
-    });
-    payload.set('preferredLanguage', languageCode);
+    setBusy(true); setError('');
+    const form = document.getElementById('official-ohpea-form') as HTMLFormElement;
+    const payload = new FormData(form);
+    payload.set('preferredLanguage', ['en', 'om', 'am', 'ar', 'fr'].includes(language) ? language : 'en');
     payload.set('fullName', values.fullName || '');
     payload.set('email', values.email || '');
     payload.set('phone', values.phone || '');
@@ -263,121 +101,75 @@ export const Register: React.FC = () => {
     payload.set('region', values.region || '');
     payload.set('organizationName', values.organization || '');
     payload.set('town', values.cityTown || '');
-    payload.set('consent', values.declaration && values.membershipTermsAccepted ? 'true' : 'false');
+    payload.set('consent', values.declaration ? 'true' : 'false');
+
+    // Preserve the complete official form as JSON; binary files remain multipart uploads.
+    const toJsonSafe = (value: unknown): unknown => {
+      if (typeof File !== 'undefined' && value instanceof File) return undefined;
+      if (typeof FileList !== 'undefined' && value instanceof FileList) return undefined;
+      if (Array.isArray(value)) return value.map(toJsonSafe).filter((item) => item !== undefined);
+      if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value as Record<string, unknown>)
+          .map(([key, item]) => [key, toJsonSafe(item)])
+          .filter(([, item]) => item !== undefined));
+      }
+      return value;
+    };
+    const officialData = toJsonSafe({
+      ...values,
+      preferredLanguage: ['en', 'om', 'am', 'ar', 'fr'].includes(language) ? language : 'en',
+      regionId: values.region || '',
+      region: values.region || '',
+      idType: values.idType || 'fayda',
+      idNumber: values.nationalId || '',
+      // Alias structured collections to keys the backend does not overwrite
+      // when it adds its legacy flat registration columns.
+      educationRecords: values.education || [],
+      certificationRecords: values.certifications || [],
+      experienceRecords: values.experience || [],
+      languageProficiency: values.language || {},
+      paymentMethods: values.paymentMethod || [],
+    });
     payload.set('officialFormData', JSON.stringify(officialData));
     try { await api.submitRegistration(payload); setDone(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-    catch (e) { if (e instanceof ApiError && e.fields) { setServerFieldErrors(e.fields); setError(tr('serverValidation')); } else { setError(tr('submissionError')); } }
+    catch (e) { setError(e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Unable to submit application.'); }
     finally { setBusy(false); }
   };
 
-  const fieldsByStep: Record<number, string[]> = {
-    0: ['membershipCategory','fullName','gender','dateOfBirth','nationality','nationalId','idType','phone','secondaryPhone','email','region','zoneSubCity','woreda','cityTown','emergencyContactName','emergencyRelationship','emergencyContactPhone','alternateEmergencyPhone'],
-    1: [], 2: [], 3: [], 4: [], 5: [], 6: [],
-    7: ['membershipCategory','paymentMethod','paymentInformationConfirmed','membershipTermsAccepted'],
-    8: ['idDocument','cvCompanyProfile','applicantFullName','applicantSignature','declarationDate','declaration'],
-  };
-  const goNext = async () => {
-    setStepValidationError('');
-    const ok = await trigger(fieldsByStep[step] || [], { shouldFocus: true });
-    if (!ok) {
-      setStepValidationError(tr('previousStepError'));
-      window.setTimeout(() => document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
-      return;
-    }
-    setStep((current) => Math.min(8, current + 1));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-  const goBack = () => { setStepValidationError(''); setStep((current) => Math.max(0, current - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const regionOptions: [string, string][] = regions.map((region) => {
+    const localizedName = region.name;
+    const name = typeof localizedName === 'string'
+      ? localizedName
+      : localizedName?.[language as keyof typeof localizedName] || localizedName?.en || localizedName?.om || localizedName?.am || region.id;
+    return [region.id, name] as [string, string];
+  });
 
-  return <EditorialShell><main id="main" dir={isRtl ? 'rtl' : 'ltr'}>
-    <EditorialPageHero image={photo(SLOT.registerHero)} imageClass="object-[50%_35%]" title={t('register.title')} subtitle={t('register.subtitle')} crumbs={[{ label: t('nav.membership'), to: '/membership' }, { label: tr('official') }]} />
-    <div className="mx-auto max-w-5xl px-6 py-16 md:px-12 md:py-24">
-      {done ? <div role="status" className="border border-ink/15 bg-sand/60 p-12 text-center"><CheckCircle2 className="mx-auto mb-5 h-14 w-14 text-olive"/><h2 className="font-display text-4xl italic text-olive">{tr('success')}</h2><p className="mx-auto mt-3 max-w-md text-ink/70">{tr('successText')}</p></div> : <div>
-        <div className="mb-10 grid gap-6 border-b border-ink/15 pb-10 md:grid-cols-12"><div className="md:col-span-8"><p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">OHPEA</p><h2 className="font-display text-4xl leading-[1.08] md:text-5xl">{tr('official')}</h2><p className="mt-4 font-display text-xl italic text-ink/70 md:text-2xl">{tr('tagline')}</p></div><p className="text-sm leading-relaxed text-ink/65 md:col-span-4 md:pt-2">{tr('intro')}</p></div>
-        <form id="official-ohpea-form" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-10">
-          <div className="space-y-3 border-b border-ink/15 pb-7">
-            <div className="flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink/60"><span>{tr('step')} {step + 1} {tr('of')} 9 · {tr(['personalSection','employmentSection','educationSection','certificationSection','employmentSection','languageSection','expertiseSection','paymentSection','documentsSection'][step])}</span><span>{Math.round(((step + 1) / 9) * 100)}%</span></div>
-            <div className="h-2 overflow-hidden bg-sand"><div className="h-full bg-ochre transition-all duration-300" style={{ width: `${((step + 1) / 9) * 100}%` }}/></div>
-            <div className="grid grid-cols-9 gap-1" aria-label={tr('progress')}>{stepTitles.map((title, index) => <div key={title} title={tr(['personalSection','employmentSection','educationSection','certificationSection','employmentSection','languageSection','expertiseSection','paymentSection','documentsSection'][index])} className={`h-1 ${index <= step ? 'bg-olive' : 'bg-ink/10'}`}/>)}</div>
-          </div>
+  const categoryOptions: [string, string][] = [['Professional', tr('professional')], ['Entrepreneur', tr('entrepreneur')], ['Corporate', tr('corporate')], ['Associate', tr('associate')]];
+  const industries: [string, string][] = [['Hotel / Resort / Lodge', tr('hotel')], ['Restaurant / Cafe / Catering', tr('restaurant')], ['Tour & Travel Agency', tr('tour')], ['Event Management & MICE', tr('events')], ['Hospitality Education & Training', tr('education')], ['Supply Chain / Hospitality Tech', tr('supply')], ['Eco-Tourism / Cultural Heritage', tr('eco')], ['Other', tr('other')]];
+  const expertise: [string, string][] = [['Hotel & Resort Operations', tr('expertise1')], ['Food & Beverage / Culinary Arts', tr('expertise2')], ['Eco-Tourism & Cultural Tourism', tr('expertise3')], ['Hospitality Entrepreneurship & Planning', tr('expertise4')], ['Marketing, Branding & Digital Presence', tr('expertise5')], ['Human Resources & Staff Training', tr('expertise6')], ['Quality Assurance & Customer Experience', tr('expertise7')], ['Financial & Revenue Management', tr('expertise8')], ['Event & Conference Management', tr('expertise9')], ['Other', tr('other')]];
+  const interests: [string, string][] = [['Networking & Business Partnerships', tr('interest1')], ['Professional Development & Workshops', tr('interest2')], ['Mentorship', tr('interest3')], ['Policy Advocacy & Industry Representation', tr('interest4')], ['Access to Finance & Investment', tr('interest5')], ['Research & Oromia Tourism Promotion', tr('interest6')], ['Volunteering on Association Committees', tr('interest7')], ['Job Placement & Career Support', tr('interest8')]];
+  const paymentOptions: [string, string][] = [['Bank Deposit/Transfer', tr('transfer')], ['Mobile Money', tr('mobileMoney')], ['Cash at Office', tr('cash')]];
+  const feeRows = [['Associate / Student Member','200 ETB (or approved rate)','500 ETB (or approved rate)','700 ETB'],['Hospitality Professional','500 ETB (or approved rate)','1,500 ETB (or approved rate)','2,000 ETB'],['Hospitality Entrepreneur / Business Owner','1,000 ETB (or approved rate)','3,000 ETB (or approved rate)','4,000 ETB'],['Corporate / Institutional Member','2,500 ETB (or approved rate)','10,000 ETB (or approved rate)','12,500 ETB']];
+  const Table = live('Table', ({ headers, rows }: { headers: string[]; rows: React.ReactNode[][] }) => <div className="overflow-x-auto border border-ink/15"><table className="w-full min-w-[680px] border-collapse text-left text-xs"><thead className="bg-sand text-ink"><tr>{headers.map(h => <th key={h} className="border-b border-ink/15 p-3 font-semibold tracking-wide">{h}</th>)}</tr></thead><tbody>{rows.map((row, i) => <tr key={i} className="odd:bg-transparent even:bg-sand/40">{row.map((cell, j) => <td key={j} className="border-t border-ink/10 p-2.5 align-top">{cell}</td>)}</tr>)}</tbody></table></div>);
+  const rowInput = (name: string, type = 'text') => <input {...register(name)} type={type} className={`${input} min-w-[100px]`} />;
 
-          {step === 0 && <section className="space-y-8">
-            <div className="space-y-4"><h2 className={sectionTitle}>1. {tr('membershipCategory')} & {tr('personalSection')}</h2><p className="text-sm text-ink/65">{tr('categoryHelp')}</p>
-              <div className="grid gap-3 sm:grid-cols-2">{categories.map(([value, title]) => <label key={value} className={`flex cursor-pointer items-start gap-3 border p-4 text-sm transition ${selectedCategory === value ? 'border-olive bg-sand/70' : 'border-ink/15 hover:border-ink/40'}`}><input type="radio" value={value} {...register('membershipCategory', { required: tr('selectCategoryError') })} className="mt-1 accent-olive"/><span className="font-semibold text-ink">{title}</span></label>)}</div>
-              {(errors as any).membershipCategory && <p role="alert" className="text-xs text-red-700">{tr('selectCategoryError')}</p>}
-            </div>
-            <div className="space-y-5 border-t border-ink/15 pt-7"><h3 className="font-display text-2xl text-ink">2. {tr('personalSection')}</h3>
-              {regionsLoading && <p className="text-xs text-ink/55">{tr('loadingRegions')}</p>}{regionsError && <p role="alert" className="text-xs text-ochre-dark">{regionsError}</p>}
-              <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-                {renderField('fullName', tr('fullName'), { required: true })}
-                {renderSelect('gender', tr('gender'), [['Male',tr('male')],['Female',tr('female')]], true)}
-                {renderField('dateOfBirth', tr('dob'), { type: 'date' })}
-                {renderField('nationality', tr('nationality'))}
-                {renderField('nationalId', tr('nationalId'), { required: true })}
-                {renderSelect('idType', tr('idType'), [['fayda',tr('idTypeFayda')],['passport',tr('idTypePassport')],['kebele',tr('idTypeKebele')],['driver',tr('driverLicense')]])}
-                {renderPhone('phone', tr('phone'), true)}{renderPhone('secondaryPhone', tr('secondaryPhone'))}
-                {renderField('email', tr('email'), { type: 'email', required: true })}
-                {renderSelect('region', tr('region'), regionOptions, true)}
-                {renderField('zoneSubCity', tr('zone'))}{renderField('woreda', tr('woreda'))}{renderField('cityTown', tr('city'))}
-                {renderField('emergencyContactName', tr('emergencyName'))}{renderField('emergencyRelationship', tr('relationship'))}
-                {renderPhone('emergencyContactPhone', tr('emergencyPhone'))}{renderPhone('alternateEmergencyPhone', tr('alternatePhone'))}
-              </div>
-            </div>
-          </section>}
-
-          {step === 1 && <section className="space-y-6"><h2 className={sectionTitle}>3. {tr('employment')}</h2><div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-            {renderSelect('employmentStatus', tr('employment'), [['Employed',tr('employed')],['Self-Employed',tr('selfEmployed')],['Freelancer',tr('freelancer')],['Job Seeker',tr('jobSeeker')]])}
-            {renderField('organization', tr('organization'))}{renderField('jobTitle', tr('jobTitle'))}{renderField('workplaceLocation', tr('workplace'))}{renderField('yearsInCurrentRole', tr('yearsRole'), { type: 'number', min: '0' })}{renderField('businessTin', tr('tin'))}{renderField('yearEstablishedEmployees', tr('established'))}
-          </div>{renderChecks('industrySubSectors', tr('industry'), industries)}</section>}
-
-          {step === 2 && <section className="space-y-6"><h2 className={sectionTitle}>4. {tr('educationSection')}</h2><p className="text-sm text-ink/60">{tr('educationHelp')}</p>
-            <div className="space-y-4">{educationArray.fields.map((field, index) => <div key={field.id} className={`${card} space-y-4`}><div className="flex items-center justify-between"><h3 className="font-semibold text-ink">{tr('educationItem')} {index + 1}</h3>{renderRemove(() => educationArray.remove(index))}</div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{renderField(`education.${index}.qualification`, tr('qualification'))}{renderField(`education.${index}.field`, tr('field'))}{renderField(`education.${index}.institution`, tr('institution'))}{renderField(`education.${index}.country`, tr('country'))}{renderField(`education.${index}.graduation`, tr('graduation'), { type: 'number', min: '1900', max: String(new Date().getFullYear()) })}</div></div>)}</div>
-            {renderAddButton(() => educationArray.append({ qualification: '', field: '', institution: '', country: '', graduation: '' }), tr('addEducation'))}
-          </section>}
-
-          {step === 3 && <section className="space-y-6"><h2 className={sectionTitle}>5. {tr('certificationSection')}</h2><p className="text-sm text-ink/60">{tr('certificationHelp')}</p>
-            <div className="space-y-4">{certificationArray.fields.map((field, index) => <div key={field.id} className={`${card} space-y-4`}><div className="flex items-center justify-between"><h3 className="font-semibold text-ink">{tr('certificationItem')} {index + 1}</h3>{renderRemove(() => certificationArray.remove(index))}</div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{renderField(`certifications.${index}.name`, tr('certification'))}{renderField(`certifications.${index}.issuer`, tr('issuer'))}{renderField(`certifications.${index}.issueDate`, tr('issueDate'), { type: 'date' })}{renderField(`certifications.${index}.expiryDate`, tr('expiryDate'), { type: 'date' })}</div></div>)}</div>
-            {renderAddButton(() => certificationArray.append({ name: '', issuer: '', issueDate: '', expiryDate: '' }), tr('addCertification'))}
-          </section>}
-
-          {step === 4 && <section className="space-y-6"><h2 className={sectionTitle}>6. {tr('employmentSection')}</h2><p className="text-sm text-ink/60">{tr('employmentHelp')}</p>
-            <div className="space-y-4">{experienceArray.fields.map((field, index) => <div key={field.id} className={`${card} space-y-4`}><div className="flex items-center justify-between"><h3 className="font-semibold text-ink">{tr('experienceItem')} {index + 1}</h3>{renderRemove(() => experienceArray.remove(index))}</div><div className="grid gap-4 sm:grid-cols-2">{renderField(`experience.${index}.organization`, tr('experienceOrg'))}{renderField(`experience.${index}.jobTitle`, tr('jobTitle'))}{renderField(`experience.${index}.responsibilities`, tr('responsibilities'))}{renderField(`experience.${index}.startDate`, tr('startEmployment'), { type: 'date' })}{renderField(`experience.${index}.endDate`, tr('endEmployment'), { type: 'date' })}<label className="flex items-center gap-2 text-sm text-ink/75"><input type="checkbox" {...register(`experience.${index}.currentlyWorking`)} className="accent-olive" onChange={(event) => { setValue(`experience.${index}.currentlyWorking`, event.currentTarget.checked); if (event.currentTarget.checked) setValue(`experience.${index}.endDate`, ''); }}/><span>{tr('currentlyWorking')}</span></label></div></div>)}</div>
-            {renderAddButton(() => experienceArray.append({ organization: '', jobTitle: '', responsibilities: '', startDate: '', endDate: '', currentlyWorking: false }), tr('addExperience'))}
-            <div className="max-w-sm">{renderField('totalExperienceYears', tr('totalYears'), { type: 'number', min: '0' })}</div>
-          </section>}
-
-          {step === 5 && <section className="space-y-6"><h2 className={sectionTitle}>7. {tr('languageSection')}</h2><p className="text-sm text-ink/60">{tr('languageHelp')}</p>{renderChecks('languagesKnown', tr('languagesSpoken'), languages)}
-            {renderTextArea('technicalSkills', tr('technical'))}{renderTextArea('coreSkills', tr('core'))}
-          </section>}
-
-          {step === 6 && <section className="space-y-6"><h2 className={sectionTitle}>8. {tr('expertiseSection')}</h2>{renderChecks('areasOfExpertise', tr('expertise'), expertise)}{renderChecks('areasOfInterest', tr('interests'), interests)}</section>}
-
-          {step === 7 && <section className="space-y-7"><h2 className={sectionTitle}>9. {tr('paymentSection')}</h2>
-            <div className="space-y-3"><h3 className="font-display text-2xl text-ink">{tr('chooseCategory')}</h3><p className="text-sm text-ink/60">{tr('chooseOneCategory')}</p>
-              <div className="grid gap-3 md:grid-cols-2">{feeOptions.map((fee) => <label key={fee.value} className={`flex cursor-pointer gap-3 border p-4 transition ${selectedCategory === fee.value ? 'border-olive bg-sand/70 ring-1 ring-olive/30' : 'border-ink/15 hover:border-ink/40'}`}><input type="radio" value={fee.value} {...register('membershipCategory', { required: tr('selectCategoryError') })} className="mt-1 accent-olive"/><span className="min-w-0 flex-1"><span className="block font-semibold text-ink">{tr(fee.titleKey)}</span><span className="mt-1 block text-xs text-ink/65">{tr('registrationFee')}: {money(fee.registration)} · {tr('annualFee')}: {money(fee.annual)}</span></span></label>)}</div>
-              {(errors as any).membershipCategory && <p role="alert" className="text-xs text-red-700">{tr('selectCategoryError')}</p>}
-            </div>
-            <div className="grid gap-4 md:grid-cols-[1.2fr_0.8fr]">
-              <div className="space-y-3 border border-ink/15 bg-sand/40 p-5"><h3 className="font-display text-2xl text-ink">{tr('paymentBreakdown')}</h3>{selectedFee ? <><div className="flex justify-between gap-3 border-b border-ink/10 py-2 text-sm"><span className="text-ink/65">{tr('registrationFee')}</span><strong>{money(selectedFee.registration)}</strong></div><div className="flex justify-between gap-3 border-b border-ink/10 py-2 text-sm"><span className="text-ink/65">{tr('annualFee')}</span><strong>{money(selectedFee.annual)}</strong></div><div className="pt-2"><p className="text-xs font-semibold uppercase tracking-wide text-ink/55">{tr('totalDue')}</p><p className="font-display text-4xl text-olive">{money(selectedFee.registration + selectedFee.annual)}</p></div></> : <p className="text-sm text-ink/60">{tr('chooseCategoryPrompt')}</p>}</div>
-              <div className="space-y-3 border border-ink/15 p-5"><h3 className="font-display text-xl text-ink">{tr('paymentMethod')}</h3><p className="text-xs text-ink/60">{tr('choosePayment')}</p>{paymentMethods.map(([method, methodKey]) => <label key={method} className="flex cursor-pointer items-center gap-2 border-b border-ink/10 py-2 text-sm"><input type="radio" value={method} {...register('paymentMethod', { required: tr('choosePaymentError') })} className="accent-olive"/><span>{tr(methodKey)}</span></label>)}{(errors as any).paymentMethod && <p role="alert" className="text-xs text-red-700">{tr('choosePaymentError')}</p>}</div>
-            </div>
-            <div className="space-y-3"><h3 className="font-display text-2xl text-ink">{tr('paymentInstructions')}</h3><p className="text-sm text-ink/65">{tr('paymentInstructionsHelp')}</p><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{paymentMethods.map(([method, methodKey]) => <div key={method} className="border border-ink/15 p-3"><p className="text-sm font-semibold text-ink">{tr(methodKey)}</p><p className="mt-1 text-xs text-ink/55">{tr('accountConfirm')}</p></div>)}</div></div>
-            <div className="grid gap-4 sm:grid-cols-2">{renderField('transactionReference', tr('paymentReference'))}{renderField('paymentDate', tr('paymentDate'), { type: 'date' })}{renderField('amountPaid', tr('amountPaid'), { type: 'number', min: '0' })}</div>
-            <label className="flex items-start gap-3 border border-ink/15 p-4 text-sm text-ink/75"><input type="checkbox" {...register('paymentInformationConfirmed', { required: 'Please confirm that your payment information is correct.' })} className="mt-1 accent-olive"/><span>{tr('paymentConfirmText')}</span></label>
-            {(errors as any).paymentInformationConfirmed && <p role="alert" className="text-xs text-red-700">{tr('paymentConfirmError')}</p>}
-            <label className="flex items-start gap-3 border border-ink/15 p-4 text-sm text-ink/75"><input type="checkbox" {...register('membershipTermsAccepted', { required: tr('termsError') })} className="mt-1 accent-olive"/><span>{tr('termsText')}</span></label>
-            {(errors as any).membershipTermsAccepted && <p role="alert" className="text-xs text-red-700">{tr('termsError')}</p>}
-          </section>}
-
-          {step === 8 && <section className="space-y-8"><div className="space-y-5"><h2 className={sectionTitle}>10. {tr('documentsSection')}</h2><p className="text-sm text-ink/65">{tr('documentsHelp')}</p><div className="grid gap-3 md:grid-cols-2">{renderFile('passportPhoto', tr('photo'))}{renderFile('idDocument', tr('idCopy'), true)}{renderFile('cvCompanyProfile', tr('cv'), true)}{renderFile('academicCertificates', tr('academicDocs'), false, true)}{renderFile('professionalLicensesBusinessRegistration', tr('licenses'), false, true)}{renderFile('paymentProof', tr('paymentProof'))}</div></div>
-            <div className="space-y-5 border-t border-ink/15 pt-7"><h2 className={sectionTitle}>11. {tr('declarationSection')}</h2><p className="bg-sand/60 p-5 text-sm leading-7 text-ink/75">{tr('declarationText')}</p><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{renderField('applicantFullName', tr('applicantName'), { required: true })}{renderField('applicantSignature', tr('signature'), { required: true })}{renderField('declarationDate', tr('date'), { type: 'date', required: true })}</div><label className="flex items-start gap-3 border border-ink/15 p-4 text-sm text-ink/75"><input type="checkbox" {...register('declaration', { required: tr('acceptDeclaration') })} className="mt-1 accent-olive"/><span>{tr('declarationText')}</span></label>{(errors as any).declaration && <p role="alert" className="text-xs text-red-700">{tr('acceptDeclaration')}</p>}</div>
-          </section>}
-
-          {stepValidationError && <div role="alert" aria-live="polite" className="flex items-start gap-2 border border-red-300 bg-red-50 p-4 text-sm text-red-800"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0"/>{stepValidationError}</div>}
-          {error && <div role="alert" className="flex items-start gap-2 border border-ochre-dark/60 bg-sand p-4 text-sm text-ochre-dark"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0"/><div>{error}{Object.keys(serverFieldErrors).length > 0 && <ul className="mt-2 list-disc pl-5">{Object.entries(serverFieldErrors).map(([field, message]) => <li key={field}>{tr(field)}</li>)}</ul>}</div></div>}
-          <div className="flex flex-col-reverse gap-4 border-t border-ink/15 pt-7 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs text-ink/55">OHPEA · {tr('membershipFooter')}</p><div className="flex justify-end gap-3">{step > 0 && <button type="button" onClick={goBack} className="inline-flex items-center gap-2 border border-ink/30 px-5 py-3 text-sm font-semibold text-ink transition hover:bg-sand"><ChevronLeft className="h-4 w-4"/>{tr('previous')}</button>}{step < 8 ? <button type="button" onClick={goNext} className="inline-flex items-center gap-2 bg-olive px-7 py-3 text-sm font-semibold text-white transition hover:bg-olive/90">{tr('next')}<ChevronRight className="h-4 w-4"/></button> : <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2 border border-ink/80 bg-ink px-8 py-3 text-sm font-semibold text-white transition hover:bg-olive disabled:opacity-60">{busy ? tr('submitting') : tr('submit')}<CheckCircle2 className="h-4 w-4"/></button>}</div></div>
-        </form>
-      </div>}
-    </div>
-  </main></EditorialShell>;
+  return <EditorialShell><main id="main" dir={isRtl ? 'rtl' : 'ltr'}><EditorialPageHero image={photo(SLOT.registerHero)} imageClass="object-[50%_35%]" title={t('register.title')} subtitle={t('register.subtitle')} crumbs={[{ label: t('nav.membership'), to: '/membership' }, { label: tr('official') }]} />
+    <div className="mx-auto max-w-5xl px-6 py-20 md:px-12 md:py-28">{done ? <div role="status" className="border border-ink/15 bg-sand/60 p-12 text-center"><CheckCircle2 className="mx-auto mb-5 h-14 w-14 text-olive"/><h2 className="font-display text-4xl italic text-olive">{tr('success')}</h2><p className="mx-auto mt-3 max-w-md text-ink/70">{tr('successText')}</p></div> : <div>
+      <div className="mb-14 grid gap-6 border-b border-ink/15 pb-12 md:grid-cols-12"><div className="md:col-span-8"><p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">OHPEA</p><h2 className="font-display text-4xl leading-[1.08] md:text-5xl">{tr('official')}</h2><p className="mt-4 font-display text-xl italic text-ink/70 md:text-2xl">{tr('tagline')}</p></div><p className="text-sm leading-relaxed text-ink/65 md:col-span-4 md:pt-2">{tr('intro')}</p></div>
+      <form id="official-ohpea-form" onSubmit={handleSubmit(onSubmit)} className="space-y-14">
+                {Object.keys(errors).length > 0 && <div role="alert" className="flex items-start gap-2 border border-ochre-dark/60 bg-sand p-3 text-sm text-ochre-dark"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0"/>Please review the required fields marked above before submitting.</div>}
+        <Section title={tr('s1')}><p className="text-sm text-ink/65">{tr('categoryHelp')}</p><div className="grid gap-3 sm:grid-cols-2">{categoryOptions.map(([v,l])=><label key={v} className="flex items-start gap-3 border border-ink/15 p-4 text-sm transition hover:border-ink/40"><input type="radio" value={v} {...register('membershipCategory',{required:true})} className="mt-1 accent-olive"/><span className="font-semibold text-ink">{l}</span></label>)}</div>{errors.membershipCategory && <p className="text-xs text-ochre-dark">Please select a membership category.</p>}</Section>
+        <Section title={tr('s2')}>{regionsLoading && <p className="text-xs text-ink/55">Loading regions…</p>}{regionsError && <p role="alert" className="text-xs text-ochre-dark">{regionsError}</p>}<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"><Field name="fullName" title={tr('fullName')} required/><Select name="gender" title={tr('gender')} required options={[["Male",tr('male')],["Female",tr('female')]]}/><Field name="dateOfBirth" title={tr('dob')} type="date"/><Field name="nationality" title={tr('nationality')}/><Field name="nationalId" title={tr('nationalId')} required/><Select name="idType" title={tr('idType')} options={[["fayda","Fayda ID"],["passport","Passport"],["kebele","Kebele ID"],["driver","Driver License"]]}/><Field name="phone" title={tr('phone')} type="tel" required placeholder="+251"/><Field name="secondaryPhone" title={tr('secondaryPhone')} type="tel"/><Field name="email" title={tr('email')} type="email" required/><Select name="region" title={tr('region')} required options={regionOptions}/><Field name="zoneSubCity" title={tr('zone')}/><Field name="woreda" title={tr('woreda')}/><Field name="cityTown" title={tr('city')}/><Field name="emergencyContactName" title={tr('emergencyName')}/><Field name="emergencyRelationship" title={tr('relationship')}/><Field name="emergencyContactPhone" title={tr('emergencyPhone')} type="tel"/><Field name="alternateEmergencyPhone" title={tr('alternatePhone')} type="tel"/></div></Section>
+        <Section title={tr('s3')}><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"><Select name="employmentStatus" title={tr('employment')} options={[["Employed",tr('employed')],["Self-Employed",tr('selfEmployed')],["Freelancer",tr('freelancer')],["Job Seeker",tr('jobSeeker')]]}/><Field name="organization" title={tr('organization')}/><Field name="jobTitle" title={tr('jobTitle')}/><Field name="workplaceLocation" title={tr('workplace')}/><Field name="yearsInCurrentRole" title={tr('yearsRole')} type="number"/><Field name="businessTin" title={tr('tin')}/><Field name="yearEstablishedEmployees" title={tr('established')}/></div><CheckGroup name="industrySubSectors" title={tr('industry')} options={industries}/></Section>
+        <Section title={tr('s4')}><p className="text-xs text-ink/55">{tr('addRows')}</p><Table headers={['#',tr('qualification'),tr('field'),tr('institution'),tr('country'),tr('graduation')]} rows={[0,1,2].map(i=>[String(i+1),rowInput(`education[${i}].qualification`),rowInput(`education[${i}].field`),rowInput(`education[${i}].institution`),rowInput(`education[${i}].country`),rowInput(`education[${i}].graduation`,'number')])}/></Section>
+        <Section title={tr('s5')}><Table headers={['#',tr('certification'),tr('issuer'),tr('issueDate'),tr('expiryDate')]} rows={[0,1,2].map(i=>[String(i+1),rowInput(`certifications[${i}].name`),rowInput(`certifications[${i}].issuer`),rowInput(`certifications[${i}].issueDate`,'date'),rowInput(`certifications[${i}].expiryDate`,'date')])}/></Section>
+        <Section title={tr('s6')}><Table headers={['#',tr('experienceOrg'),tr('jobTitle'),tr('responsibilities'),tr('startDate'),tr('endDate')]} rows={[0,1,2,3].map(i=>[String(i+1),rowInput(`experience[${i}].organization`),rowInput(`experience[${i}].jobTitle`),rowInput(`experience[${i}].responsibilities`),rowInput(`experience[${i}].startDate`),rowInput(`experience[${i}].endDate`)])}/><div className="max-w-sm"><Field name="totalExperienceYears" title={tr('totalYears')} type="number"/></div></Section>
+        <Section title={tr('s7')}><p className="text-xs text-ink/55">{tr('languageProficiency')}</p><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[['afaan',tr('afaan')],['amharic',tr('amharic')],['english',tr('english')],['arabic',tr('arabic')],['french',tr('french')],['otherLanguage',tr('other')]].map(([key,title])=><Field key={key} name={`language.${key}`} title={title}/>)}</div><TextArea name="technicalSkills" title={tr('technical')}/><TextArea name="coreSkills" title={tr('core')}/></Section>
+        <Section title={tr('s8')}><CheckGroup name="areasOfExpertise" title={tr('expertise')} options={expertise}/><CheckGroup name="areasOfInterest" title={tr('interests')} options={interests}/></Section>
+        <Section title={tr('s9')}><p className="text-xs text-ochre-dark">{tr('feeNote')}</p><Table headers={[tr('feeCategory'),tr('regFee'),tr('annual'),tr('total')]} rows={feeRows.map((r)=>r.map((v)=>v))}/><div className="space-y-2"><h3 className="text-sm font-semibold text-ink">{tr('bank')}</h3><p className="text-xs text-ink/65">{tr('accountHolder')}</p><Table headers={[tr('platform'),tr('account'),tr('branch')]} rows={[[tr('cbo'),'[Insert Official CBO Account No.]','[Insert Branch Name]'],[tr('cbe'),'[Insert Official CBE Account No.]','[Insert Branch Name]'],[tr('awash'),'[Insert Official Awash Account No.]','[Insert Branch Name]'],[tr('mobileMoney'),'[Insert Official Shortcode / Phone]','Include Full Name in Reference']]}/></div><div className="space-y-3"><h3 className="text-sm font-semibold text-ink">{tr('paymentConfirm')}</h3><CheckGroup name="paymentMethod" title={tr('paymentMethod')} options={paymentOptions}/><div className="grid gap-4 sm:grid-cols-2"><Field name="bankPlatformUsed" title={tr('bankUsed')}/><Field name="transactionReference" title={tr('receipt')}/><Field name="amountPaid" title={tr('amount')}/></div></div></Section>
+        <Section title={tr('s10')}><p className="text-sm text-ink/65">{tr('docsHelp')}</p><div className="grid gap-3 md:grid-cols-2"><FileSlot name="passportPhoto" title={tr('photo')}/><FileSlot name="idDocument" title={tr('idCopy')} required/><FileSlot name="cvCompanyProfile" title={tr('cv')} required/><FileSlot name="academicCertificates" title={tr('academicDocs')} multiple/><FileSlot name="professionalLicensesBusinessRegistration" title={tr('licenses')} multiple/><FileSlot name="paymentProof" title={tr('paymentProof')}/></div></Section>
+        <Section title={tr('s11')}><p className="bg-sand/60 p-5 text-sm leading-7 text-ink/75">{tr('declarationText')}</p><div className="grid gap-4 sm:grid-cols-3"><Field name="applicantFullName" title={tr('applicantName')} required/><Field name="applicantSignature" title={tr('signature')} required/><Field name="declarationDate" title={tr('date')} type="date" required/></div><label className="flex items-start gap-3 border border-ink/15 p-4 text-sm transition hover:border-ink/40"><input type="checkbox" {...register('declaration',{required:true})} className="mt-1 accent-olive"/><span>{tr('declarationText')}</span></label>{errors.declaration && <p className="text-xs text-ochre-dark">Please accept the declaration to continue.</p>}</Section>
+        {error && <div role="alert" className="flex items-center gap-2 border border-ochre-dark/60 bg-sand p-4 text-sm text-ochre-dark"><AlertCircle className="h-4 w-4 shrink-0"/>{error}</div>}
+        <div className="flex flex-col-reverse gap-4 border-t border-ink/15 pt-8 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs text-ink/55">OHPEA · Official Membership Registration</p><button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2 border border-ink/80 px-9 py-3.5 font-display text-lg text-ink transition hover:bg-ink hover:text-white disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-ink">{busy ? tr('submitting') : tr('submit')}<CheckCircle2 className="h-4 w-4"/></button></div>
+      </form></div>}</div></main></EditorialShell>;
 };

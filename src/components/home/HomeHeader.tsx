@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage, useTranslation } from '../../i18n/LanguageContext.js';
-import { OdaaMark } from './OdaaMark.js';
 import { ORG_NAME, ORG_SHORT } from './content.js';
 
 const NAV = [
@@ -86,11 +85,13 @@ export function HomeHeader() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${scrolled ? 'bg-olive-deeper/90 backdrop-blur-md border-b border-white/10' : ''}`}
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${scrolled ? 'ohp-glass-dark' : ''}`}
       >
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-5 flex items-center justify-between text-white">
           <Link to="/" className="flex items-center gap-3.5 group" data-cursor="link" aria-label={`${ORG_SHORT} — ${ORG_NAME}`}>
-            <OdaaMark className="w-11 h-11 text-white shrink-0 transition-transform duration-500 group-hover:scale-105" />
+            <span className="shrink-0 size-[3.25rem] rounded-full bg-cream flex items-center justify-center ring-1 ring-white/50 shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-transform duration-500 group-hover:scale-105">
+              <img src="/brand/ophea-emblem.png" alt="" className="w-10 h-auto" />
+            </span>
             <div className="leading-tight">
               <span className="block text-sm font-semibold tracking-[0.22em] uppercase">{ORG_SHORT}</span>
               <span className="hidden md:block max-w-[210px] text-[9px] leading-[1.35] tracking-[0.16em] uppercase text-white/75">{ORG_NAME}</span>
@@ -115,7 +116,7 @@ export function HomeHeader() {
               </button>
               {langOpen && (
                 <ul role="listbox" aria-label="Language"
-                  className="absolute right-0 top-full mt-4 w-56 bg-olive-deeper text-white border border-white/15 py-2 shadow-2xl">
+                  className="absolute right-0 top-full mt-4 w-56 ohp-glass-panel text-white py-2">
                   {orderedLangs.map((opt) => (
                     <li key={opt.code} role="presentation">
                       <button

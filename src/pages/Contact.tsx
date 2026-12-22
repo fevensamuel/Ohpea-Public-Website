@@ -5,7 +5,6 @@
  * handling and success state. Office details still come from /public/site-settings.
  */
 import React, { useState } from 'react';
-import { SocialIcon } from '../components/SocialIcon';
 import { useTranslation } from '../i18n/LanguageContext.js';
 import { api, ApiError } from '../lib/ophea-api-client.js';
 import { useSiteSettings } from '../hooks/useSiteSettings.js';
@@ -22,7 +21,6 @@ const fieldBorder = (bad: boolean) => (bad ? 'border-ochre-dark' : 'border-ink/3
 export const Contact: React.FC = () => {
   const { t, language } = useTranslation();
   const { settings } = useSiteSettings();
-  const socialLinks = (Array.isArray(settings.socialLinks) ? settings.socialLinks : []).filter((item: any) => item?.enabled !== false && item?.url);
   const address = localize(settings.address, language);
   const phones: string[] = settings.contactPhones ?? [];
   const emails: string[] = settings.contactEmails ?? [];
@@ -97,7 +95,7 @@ export const Contact: React.FC = () => {
   };
 
   const detailHead = 'text-[11px] font-semibold tracking-[0.2em] uppercase text-ochre mb-3';
-  const hasOffice = !!address || phones.length > 0 || emails.length > 0 || !!workingHours || socialLinks.length > 0;
+  const hasOffice = !!address || phones.length > 0 || emails.length > 0 || !!workingHours;
 
   return (
     <EditorialShell>
@@ -150,20 +148,6 @@ export const Contact: React.FC = () => {
                   <div className="py-7">
                     <h3 className={detailHead}>{t('contact.hoursTitle')}</h3>
                     <p className="text-ink/80">{workingHours}</p>
-                  </div>
-                )}
-                {socialLinks.length > 0 && (
-                  <div className="py-7">
-                    <h3 className={detailHead}>{t('footer.followUs')}</h3>
-                    <div className="flex flex-wrap gap-3">
-                      {socialLinks.map((item: any) => (
-                        <a key={item.id || item.platform} href={item.url} target="_blank" rel="noopener noreferrer"
-                          aria-label={item.label || item.platform} title={item.label || item.platform}
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/20 text-ink hover:border-ochre hover:text-ochre-dark transition-colors">
-                          <SocialIcon platform={String(item.platform || '')} className="h-4 w-4" />
-                        </a>
-                      ))}
-                    </div>
                   </div>
                 )}
               </div>

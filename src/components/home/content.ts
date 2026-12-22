@@ -5,6 +5,8 @@
  */
 
 export const ORG_NAME = 'Oromia Hospitality Professionals and Entrepreneurs Association';
+// The logo spells the acronym OHPEA (Oromia Hospitality Professionals Entrepreneurs Association).
+// Change it here to change it everywhere this constant or brandText() is used.
 export const ORG_SHORT = 'OHPEA';
 
 import { SLOT, photo } from './images.js';
@@ -100,8 +102,24 @@ export function scrollToSection(id: string) {
  * locale file or API record has to change.
  */
 export function brandText(s: string): string {
-  return s.replace(
-    /Oromia (?:Hospitality (?:&|and) Tourism|Tourism (?:&|and) Hospitality) Professionals(?:['’]s)? Association/gi,
-    ORG_NAME,
-  );
+  return s
+    .replace(
+      /Oromia (?:Hospitality (?:&|and) Tourism|Tourism (?:&|and) Hospitality) Professionals(?:['’]s)? Association/gi,
+      ORG_NAME,
+    )
+    // earlier copy spells the acronym OPHEA; show the current spelling
+    .replace(/\bO(?:PH|HP)EA\b/g, ORG_SHORT);
 }
+
+/**
+ * Coffee-ceremony chapter (pour-scroll). General description of the ceremony;
+ * customs differ between communities and households, so please have this wording
+ * reviewed by someone from the culture before launch.
+ */
+export const COFFEE_STAGES = [
+  { title: 'Roasting', text: 'Green beans are washed and roasted over a flame until their aroma fills the room.' },
+  { title: 'Grinding', text: 'The roasted beans are ground by hand, unhurried.' },
+  { title: 'Brewing', text: 'The grounds are brewed slowly in a clay pot, never rushed.' },
+  { title: 'Pouring', text: 'Coffee is poured from a height in one steady stream, cup after cup.' },
+  { title: 'Sharing', text: 'Guests are served in rounds, and conversation is part of the ceremony.' },
+] as const;

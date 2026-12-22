@@ -1,5 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
 
 
 @layer base {
@@ -337,7 +337,7 @@
 
 
 /* ==========================================================================
-   OHPEA EDITORIAL HOMEPAGE — design tokens + effects
+   OPHEA EDITORIAL HOMEPAGE — design tokens + effects
    Additive only: nothing above this line is modified. Tokens are namespaced
    so they do not alter any existing page. (Used by src/pages/Home.tsx and
    src/components/home/*.)
@@ -433,4 +433,63 @@
   .ohp-reveal { opacity: 1; transform: none; transition: none; }
   .ohp-float { animation: none; }
   .ohp-marquee-track { animation: none; }
+}
+
+
+/* ==========================================================================
+   HOMEPAGE v2 — logo-derived palette + signature effects
+   ========================================================================== */
+@theme {
+  /* the scroll-morph stops, tuned so cream text stays >= 5:1 on every shade */
+  --color-eucalyptus: #4F6C68;
+  --color-olive-mid: #56602E;
+  --color-forest: #1F3526;
+  /* sunrise accents taken from the logo's window */
+  --color-sun: #E9983A;
+  --color-gold: #F1D9A5;
+}
+
+/* Liquid glass: translucent forest, strong blur, a bright rim and a soft sheen */
+.ohp-glass-dark {
+  background: linear-gradient(180deg, rgba(31, 42, 22, 0.80), rgba(31, 42, 22, 0.62));
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.14);
+}
+.ohp-glass-panel {
+  background: linear-gradient(160deg, rgba(31, 42, 22, 0.86), rgba(31, 42, 22, 0.70));
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+/* Hero "gateway": the photograph opens like the oval window in the logo */
+@keyframes ohp-gateway {
+  from { clip-path: ellipse(13% 29% at 50% 60%); }
+  to { clip-path: ellipse(74% 74% at 50% 50%); }
+}
+.ohp-gateway { animation: ohp-gateway 2.6s cubic-bezier(0.45, 0.05, 0.3, 1) both; }
+@keyframes ohp-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ohp-rise { animation: ohp-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Flashlight reveal: line art is only lit where the light is */
+.ohp-flash {
+  --r: 290px;
+  -webkit-mask-image: radial-gradient(circle var(--r) at var(--mx, 62%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.82) 38%, transparent 100%);
+  mask-image: radial-gradient(circle var(--r) at var(--mx, 62%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.82) 38%, transparent 100%);
+}
+
+@keyframes ohp-steam {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50% { transform: translateY(-6px); opacity: 0.9; }
+}
+.ohp-steam { animation: ohp-steam 4.5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ohp-gateway, .ohp-rise, .ohp-steam { animation: none; }
 }

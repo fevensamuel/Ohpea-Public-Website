@@ -89,6 +89,13 @@ export function HomeFooter() {
       <div className="max-w-[1260px] mx-auto px-6 md:px-12 grid md:grid-cols-12 gap-14 md:gap-10">
         {/* Statement + newsletter */}
         <div className="md:col-span-5">
+          <div className="flex items-center gap-5 mb-9">
+            <img src="/brand/ophea-emblem.png" alt="" className="h-20 w-auto" loading="lazy" />
+            <span className="border-l border-ink/20 pl-5">
+              <span className="block font-display text-4xl leading-none tracking-[0.12em]">OPHEA</span>
+              <span className="block mt-2 max-w-[220px] text-[9px] leading-relaxed tracking-[0.18em] uppercase opacity-70">{ORG_NAME}</span>
+            </span>
+          </div>
           <h2 className="leading-[1.1] mb-9">
             <span className="block font-body font-bold text-2xl sm:text-[28px] tracking-tight">Bring your experience.</span>
             <span className="block font-display font-normal text-3xl sm:text-[34px]">find your people, shape what comes next.</span>

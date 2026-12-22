@@ -1,5 +1,5 @@
 /**
- * OHPEA homepage — editorial redesign.
+ * OPHEA homepage — editorial redesign.
  *
  * Presentation is new; every data source is the existing one:
  *   GET /public/stats          → useStats()          (count-up ribbon)
@@ -15,7 +15,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage, useTranslation } from '../i18n/LanguageContext.js';
 import { useStats } from '../hooks/useStats.js';
-import { fallbackPartners, fallbackActivities } from '../data/fallbackContent.js';
+import { fallbackAnnouncements, fallbackPartners, fallbackActivities } from '../data/fallbackContent.js';
 import { api } from '../lib/ophea-api-client.js';
 import type { Program } from '../lib/ophea-api-client.js';
 import { localize } from '../utils/localize.js';
@@ -23,10 +23,14 @@ import { EditorialShell } from '../components/home/EditorialShell.js';
 import { Lightbox } from '../components/home/Lightbox.js';
 import { EditorialCountdown } from '../components/home/EditorialCountdown.js';
 import { OdaaMark } from '../components/home/OdaaMark.js';
+import { MorphBand } from '../components/home/MorphBand.js';
+import { OdaaReveal } from '../components/home/OdaaReveal.js';
+import { CoffeePour } from '../components/home/CoffeePour.js';
+import { PondRipple } from '../components/home/PondRipple.js';
 import { Reveal } from '../components/home/Reveal.js';
 import { SLOT, photo } from '../components/home/images.js';
 import {
-  GALLERY_BASE, IMG, MEMBER_BULLETS, MEMBER_PHOTOS, ORG_NAME, ORG_SHORT, PREVIEW_POOL, STORIES,
+  GALLERY_BASE, IMG, MEMBER_BULLETS, MEMBER_PHOTOS, ORG_NAME, ORG_SHORT, PILLARS, PREVIEW_POOL, STORIES,
   scrollToSection,
 } from '../components/home/content.js';
 
@@ -62,6 +66,8 @@ function CountUp({ value, active }: { value: number; active: boolean }) {
 }
 
 const EYEBROW = 'text-[11px] font-semibold tracking-[0.22em] uppercase text-ochre';
+const EYEBROW_LIGHT = 'text-[11px] font-semibold tracking-[0.22em] uppercase text-cream';
+const TEXT_LINK_LIGHT = 'inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase border-b border-white/50 pb-1.5 hover:border-white transition';
 const TEXT_LINK = 'inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase border-b border-ink/40 pb-1.5 hover:border-ink transition';
 
 export const Home: React.FC = () => {
@@ -71,7 +77,7 @@ export const Home: React.FC = () => {
   const location = useLocation();
 
   /* ---------------- live data (same calls + fallbacks as before) ---------------- */
-  const [announcements, setAnnouncements] = useState<any[]>([]);
+  const [announcements, setAnnouncements] = useState<any[]>(fallbackAnnouncements);
   const [partners, setPartners] = useState<any[]>(fallbackPartners);
   const [activities, setActivities] = useState<any[]>(fallbackActivities);
   const [programs, setPrograms] = useState<Program[]>([]);
@@ -79,7 +85,7 @@ export const Home: React.FC = () => {
   useEffect(() => {
     let mounted = true;
     api.getPrograms().then((d) => { if (mounted && Array.isArray(d)) setPrograms(d); }).catch(() => {});
-    api.getAnnouncements({ limit: 12 }).then((r) => { if (mounted && Array.isArray(r?.data)) setAnnouncements(r.data); }).catch(() => {});
+    api.getAnnouncements({ limit: 12 }).then((r) => { if (mounted && r?.data?.length) setAnnouncements(r.data); }).catch(() => {});
     api.getPartners().then((d) => { if (mounted && d?.length) setPartners(d); }).catch(() => {});
     api.getActivities().then((d) => { if (mounted && d?.length) setActivities(d); }).catch(() => {});
     return () => { mounted = false; };
@@ -87,6 +93,10 @@ export const Home: React.FC = () => {
 
   /* ---------------- scroll: progress bar, hero zoom, floating inset ---------------- */
   const heroImgRef = useRef<HTMLImageElement>(null);
+  // The oval "gateway" opening plays once per visit, and only once the photograph is ready,
+  // so slow connections never see the animation finish before the picture arrives.
+  const [heroReady, setHeroReady] = useState(false);
+  const [intro] = useState(() => { try { if (sessionStorage.getItem('ohp-gateway')) return false; sessionStorage.setItem('ohp-gateway', '1'); } catch { /* storage unavailable */ } return true; });
   const insetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -96,7 +106,7 @@ export const Home: React.FC = () => {
       ticking = false;
       const y = window.scrollY;
       if (heroImgRef.current && !reduce && y < window.innerHeight) {
-        heroImgRef.current.style.transform = `scale(${1 + (y / window.innerHeight) * 0.08})`;
+        heroImgRef.current.style.setProperty('--hz', String(1.04 + (y / window.innerHeight) * 0.08));
       }
       const inset = insetRef.current;
       if (inset) {
@@ -114,6 +124,37 @@ export const Home: React.FC = () => {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+  }, []);
+
+  useEffect(() => {
+    const img = heroImgRef.current;
+    if (img?.complete && img.naturalWidth > 0) setHeroReady(true);
+    const fallback = window.setTimeout(() => setHeroReady(true), 3000);   // never keep content hidden
+    return () => window.clearTimeout(fallback);
+  }, []);
+  const waiting = intro && !heroReady;
+  const reveal = intro && heroReady;
+
+  /* hero: the photograph drifts a few pixels against the pointer (mouse only, eased) */
+  useEffect(() => {
+    const img = heroImgRef.current;
+    if (!img || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const host = img.closest('section');
+    if (!host) return;
+    let raf = 0; const cur = { x: 0, y: 0 }; const tgt = { x: 0, y: 0 };
+    const tick = () => {
+      cur.x += (tgt.x - cur.x) * 0.07; cur.y += (tgt.y - cur.y) * 0.07;
+      img.style.setProperty('--hx', `${cur.x.toFixed(2)}px`); img.style.setProperty('--hy', `${cur.y.toFixed(2)}px`);
+      raf = Math.abs(tgt.x - cur.x) + Math.abs(tgt.y - cur.y) > 0.05 ? requestAnimationFrame(tick) : 0;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const r = host.getBoundingClientRect();
+      tgt.x = -((e.clientX - r.left) / r.width - 0.5) * 22; tgt.y = -((e.clientY - r.top) / r.height - 0.5) * 14;
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    host.addEventListener('pointermove', onMove, { passive: true });
+    return () => { host.removeEventListener('pointermove', onMove); cancelAnimationFrame(raf); };
   }, []);
 
   /* in-page hash links such as /#stories (from the menu and footer) */
@@ -146,6 +187,17 @@ export const Home: React.FC = () => {
   /* ---------------- focus-area hover preview ---------------- */
   const [pillar, setPillar] = useState(0);
   const [previewSrc, setPreviewSrc] = useState(PREVIEW_POOL[0]);
+  const [previewDim, setPreviewDim] = useState(false);
+  const previewTimer = useRef<number | undefined>(undefined);
+  const activatePillar = (i: number) => {
+    setPillar(i);
+    const next = PREVIEW_POOL[PILLARS[i].slot % PREVIEW_POOL.length];
+    if (next !== previewSrc) {
+      setPreviewDim(true);
+      window.clearTimeout(previewTimer.current);
+      previewTimer.current = window.setTimeout(() => { setPreviewSrc(next); setPreviewDim(false); }, 110);
+    }
+  };
 
   /* ---------------- membership chapter rail ---------------- */
   const [chapter, setChapter] = useState(0);
@@ -159,7 +211,7 @@ export const Home: React.FC = () => {
     window.clearTimeout(memberTimer.current);
     memberTimer.current = window.setTimeout(() => { setMemberSrc(MEMBER_PHOTOS[c]); setMemberDim(false); }, 150);
   };
-  useEffect(() => () => { window.clearTimeout(memberTimer.current); }, []);
+  useEffect(() => () => { window.clearTimeout(previewTimer.current); window.clearTimeout(memberTimer.current); }, []);
 
   /* ---------------- "Ideas into action": editorial copy, overridden by live activities ---------------- */
   const stories: Story[] = useMemo(() => STORIES.map((s, i) => {
@@ -169,7 +221,7 @@ export const Home: React.FC = () => {
     const cat = localize(a.category, language);
     const photo = str(a.imageUrl) || (Array.isArray(a.photos) ? str(a.photos[0]) : '');
     return {
-      label: `0${i + 1} / ${(cat || 'OHPEA initiative').toUpperCase()}`,
+      label: `0${i + 1} / ${(cat || 'OPHEA initiative').toUpperCase()}`,
       title,
       desc: localize(a.summary ?? a.description, language),
       img: photo || s.img,
@@ -208,25 +260,22 @@ export const Home: React.FC = () => {
       <main id="main">
         {/* ============ 1. HERO ============ */}
         <section id="hero" className="relative min-h-svh w-full overflow-hidden flex flex-col justify-end text-white bg-olive-deeper ohp-grain">
-          <img
-            ref={heroImgRef} src={IMG.bale} alt="Bale Mountains in Oromia" fetchPriority="high" decoding="async"
-            className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-150 ease-out will-change-transform"
-          />
-          <div className="absolute inset-0 bg-linear-to-b from-black/45 via-black/20 to-black/80" />
-          <div className="absolute inset-0 bg-linear-to-r from-black/55 via-black/20 to-transparent" />
+          <div className={`absolute inset-0 ${reveal ? 'ohp-gateway' : waiting ? 'opacity-0' : ''}`}>
+            <img
+              ref={heroImgRef} src={IMG.bale} alt="Bale Mountains in Oromia" fetchPriority="high" decoding="async" onLoad={() => setHeroReady(true)} onError={() => setHeroReady(true)}
+              className="absolute inset-0 w-full h-full object-cover object-center will-change-transform"
+              style={{ transform: 'translate3d(var(--hx, 0px), var(--hy, 0px), 0) scale(var(--hz, 1.04))' }}
+            />
+            <div className="absolute inset-0 bg-linear-to-b from-black/45 via-black/20 to-black/80" />
+            <div className="absolute inset-0 bg-linear-to-r from-black/55 via-black/20 to-transparent" />
+          </div>
 
           <div className="relative z-10 max-w-[1440px] w-full mx-auto px-6 md:px-14 pb-14 md:pb-16 pt-36">
-            <div className="inline-block border border-white/65 px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.24em] uppercase mb-7">
+            <div className={`inline-block border border-white/65 px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.24em] uppercase mb-7 ${reveal ? 'ohp-rise' : waiting ? 'opacity-0' : ''}`} style={reveal ? { animationDelay: '1.5s' } : undefined}>
               PEOPLE. PLACE. POSSIBILITY.
             </div>
 
-            <div className="flex items-end gap-5 max-w-4xl">
-              <svg className="w-12 h-14 text-white/90 shrink-0 mb-2 hidden sm:block" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 44L20 24L31 35L45 16L58 32" opacity="0.5" />
-                <path d="M12 28C10 19 20 12 32 12C44 12 54 19 52 28C43 31 21 31 12 28Z" fill="currentColor" fillOpacity="0.16" />
-                <path d="M32 54V29M32 40L21 29M32 38L43 29" />
-                <path d="M18 54H46" opacity="0.6" />
-              </svg>
+            <div className={`flex items-end gap-5 max-w-4xl ${reveal ? 'ohp-rise' : waiting ? 'opacity-0' : ''}`} style={reveal ? { animationDelay: '1.7s' } : undefined}>
               <h1 className="font-display text-4xl sm:text-6xl md:text-[72px] font-light leading-[1.03] tracking-tight">
                 <span className="font-body font-semibold text-2xl sm:text-3xl md:text-[32px] block mb-2 tracking-tight">
                   Elevating Hospitality. Connecting Opportunities.
@@ -235,11 +284,11 @@ export const Home: React.FC = () => {
               </h1>
             </div>
 
-            <p className="mt-6 text-base md:text-lg text-white/85 max-w-xl leading-relaxed">
+            <p className={`mt-6 text-base md:text-lg text-white/85 max-w-xl leading-relaxed ${reveal ? 'ohp-rise' : waiting ? 'opacity-0' : ''}`} style={reveal ? { animationDelay: '1.9s' } : undefined}>
               We bring people, places and possibilities together to build a more connected, capable and vibrant Oromia.
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-7">
+            <div className={`mt-9 flex flex-wrap items-center gap-7 ${reveal ? 'ohp-rise' : waiting ? 'opacity-0' : ''}`} style={reveal ? { animationDelay: '2.1s' } : undefined}>
               <Link to="/programs" data-cursor="link" className="border border-white/85 px-7 py-3.5 font-display text-lg hover:bg-white hover:text-olive-deeper transition inline-flex items-center gap-2.5">
                 Discover the work <span aria-hidden="true">↗</span>
               </Link>
@@ -263,7 +312,7 @@ export const Home: React.FC = () => {
         {/* ============ 2. THE ASSOCIATION ============ */}
         <Reveal as="section" id="about" className="max-w-[1320px] mx-auto px-6 md:px-12 py-24 md:py-32 grid lg:grid-cols-12 gap-14 lg:gap-20 items-center">
           <div className="lg:col-span-6 relative md:pb-16 md:pr-14">
-            <div className="overflow-hidden cursor-pointer" data-cursor="view" {...viewProps(0, 'A chef plating a dish in a professional kitchen')}>
+            <div className="overflow-hidden cursor-pointer rounded-t-full" data-cursor="view" {...viewProps(0, 'A chef plating a dish in a professional kitchen')}>
               <img src={IMG.hospitalityNature} alt="A chef plating a dish in a professional kitchen" loading="lazy" decoding="async"
                 className="w-full h-[420px] md:h-[540px] object-cover hover:scale-[1.03] transition-transform duration-700" />
             </div>
@@ -301,24 +350,26 @@ export const Home: React.FC = () => {
           </div>
         </section>
 
-        {/* ============ 4. OUR NORTH STAR ============ */}
-        <Reveal as="section" id="purpose" className="relative bg-olive text-white py-24 md:py-32 overflow-hidden">
-          <OdaaMark variant="watermark" className="absolute -right-12 top-1/2 -translate-y-1/2 w-[500px] h-[460px] text-white/[0.06] pointer-events-none select-none" />
+        {/* ============ 4–7. MORPH BAND: eucalyptus → olive → forest as you scroll ============ */}
+        <MorphBand>
+        {/* ---- our north star ---- */}
+        <Reveal as="section" id="purpose" className="relative py-24 md:py-32 overflow-hidden">
+          <OdaaMark variant="watermark" className="absolute right-2 md:right-14 top-1/2 -translate-y-1/2 w-[340px] h-[273px] md:w-[540px] md:h-[434px] text-white/[0.07] pointer-events-none select-none" />
           <div className="relative z-10 max-w-[1320px] mx-auto px-6 md:px-12 grid lg:grid-cols-12 gap-14 items-start">
             <div className="lg:col-span-5">
-              <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-white/75 mb-4">OUR NORTH STAR</p>
+              <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-cream mb-4">OUR NORTH STAR</p>
               <h2 className="font-display text-4xl md:text-6xl leading-[1.05] mb-8">A shared purpose.<br />A greater horizon.</h2>
               <Link to="/about#mission-vision" data-cursor="link" className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase border-b border-white/50 pb-1.5 hover:border-white transition">
                 Read about our vision <span aria-hidden="true">↗</span>
               </Link>
             </div>
             <div className="lg:col-span-7">
-              <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-white/70 mb-3">AT OUR HEART</p>
+              <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-cream mb-3">AT OUR HEART</p>
               <h3 className="font-display text-2xl md:text-[32px] font-light leading-snug text-white/95">
                 To connect and strengthen Oromia’s tourism and hospitality community through knowledge, collaboration and opportunity.
               </h3>
               <div className="h-[1px] bg-white/20 my-10" />
-              <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-white/70 mb-3">OUR APPROACH</p>
+              <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-cream mb-3">OUR APPROACH</p>
               <h3 className="font-display text-2xl md:text-[32px] font-light leading-snug text-white/95">
                 A thriving, responsible tourism and hospitality sector that reflects the richness of Oromia.
               </h3>
@@ -330,49 +381,56 @@ export const Home: React.FC = () => {
         <Reveal as="section" id="programs" className="max-w-[1320px] mx-auto px-6 md:px-12 py-24 md:py-32">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
             <div>
-              <p className={`${EYEBROW} mb-3`}>WHAT MOVES US FORWARD</p>
-              <h2 className="font-display text-4xl md:text-5xl leading-[1.08]">{programs.length} ways forward.<br />One shared ambition.</h2>
+              <p className={`${EYEBROW_LIGHT} mb-3`}>WHAT MOVES US FORWARD</p>
+              <h2 className="font-display text-4xl md:text-5xl leading-[1.08]">Seven ways forward.<br />One shared ambition.</h2>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-ink/70">From building skills to opening doors, discover the areas where our community can make a difference.</p>
+            <p className="max-w-sm text-sm leading-relaxed text-cream/95">From building skills to opening doors, discover the areas where our community can make a difference.</p>
           </div>
 
           <div className="grid lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-8 border-t border-ink/15">
-              {programs.map((program, i) => (
-                <Link
-                  key={program.id} to={`/programs/${program.slug}`} data-cursor="link"
-                  onMouseEnter={() => { setPillar(i); setPreviewSrc(PREVIEW_POOL[i % PREVIEW_POOL.length]); }}
-                  onFocus={() => { setPillar(i); setPreviewSrc(PREVIEW_POOL[i % PREVIEW_POOL.length]); }}
-                  className="group flex items-center justify-between gap-6 py-6 px-3 border-b border-ink/15 hover:bg-sand focus-visible:bg-sand transition"
-                >
-                  <div className="flex items-baseline gap-6">
-                    <span className="font-display text-2xl text-ochre">{String(i + 1).padStart(2, '0')}</span>
-                    <div>
-                      <h3 className="font-display text-2xl md:text-3xl group-hover:italic transition-all">{localize(program.title, language)}</h3>
-                      <p className="text-sm text-ink/65">{localize(program.summary, language)}</p>
+            <div className="lg:col-span-8 border-t border-white/20">
+              {PILLARS.map((p, i) => {
+                const slug = programs[p.programIndex]?.slug;
+                return (
+                  <Link
+                    key={p.n} to={slug ? `/programs/${slug}` : '/programs'} data-cursor="link"
+                    onMouseEnter={() => activatePillar(i)} onFocus={() => activatePillar(i)}
+                    className="group flex items-center justify-between gap-6 py-6 px-3 border-b border-white/20 hover:bg-white/[0.07] focus-visible:bg-white/[0.07] transition"
+                  >
+                    <div className="flex items-baseline gap-6">
+                      <span className="font-display text-2xl text-gold">{p.n}</span>
+                      <div>
+                        <h3 className="font-display text-2xl md:text-3xl group-hover:italic transition-all">{p.title}</h3>
+                        <p className="text-sm text-cream/95">{p.desc}</p>
+                      </div>
                     </div>
-                  </div>
-                  <span className="text-ochre group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" aria-hidden="true">↗</span>
-                </Link>
-              ))}
+                    <span className="text-gold group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" aria-hidden="true">↗</span>
+                  </Link>
+                );
+              })}
             </div>
 
             <div className="hidden lg:block lg:col-span-4 sticky top-28" aria-hidden="true">
-              <div className="border border-ink/15 p-3 bg-sand relative">
+              <div className="border border-white/20 p-3 bg-white/[0.06] relative">
                 <img src={previewSrc} alt="" decoding="async"
-                  className={`w-full h-[420px] object-cover transition-opacity duration-300 opacity-100`} />
+                  className={`w-full h-[420px] object-cover transition-opacity duration-300 ${previewDim ? 'opacity-45' : 'opacity-100'}`} />
                 <div className="pt-4 pb-1 px-1">
-                  <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-ochre">{String(pillar + 1).padStart(2, '0')} / {programs[pillar] ? localize(programs[pillar].title, language) : 'OHPEA'}</p>
-                  <p className="font-display italic text-lg text-ink/85 mt-1">{programs[pillar] ? localize(programs[pillar].summary, language) : ''}</p>
+                  <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-cream">{PILLARS[pillar].n} / {PILLARS[pillar].title}</p>
+                  <p className="font-display italic text-lg text-cream/95 mt-1">{PILLARS[pillar].desc}</p>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="mt-10">
-            <Link to="/programs" data-cursor="link" className={TEXT_LINK}>Explore our focus areas <span aria-hidden="true">→</span></Link>
+            <Link to="/programs" data-cursor="link" className={TEXT_LINK_LIGHT}>Explore our focus areas <span aria-hidden="true">→</span></Link>
           </div>
         </Reveal>
+
+        
+        <OdaaReveal />
+        <CoffeePour />
+        </MorphBand>
 
         {/* ============ 6. IDEAS INTO ACTION ============ */}
         <Reveal as="section" id="stories" className="bg-sand py-24 md:py-32">
@@ -424,7 +482,7 @@ export const Home: React.FC = () => {
               <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-white/80 mb-2">YOUR COMMUNITY. YOUR FUTURE.</p>
               <h2 className="font-display text-4xl md:text-5xl font-normal leading-tight mb-7">Your people.<br />Your next chapter.</h2>
 
-              <div className="w-56 sm:w-64 h-72 mb-8 overflow-hidden ohp-float border border-white/15 cursor-pointer" data-cursor="view" {...viewProps(4, 'Oromia heritage')}>
+              <div className="w-56 sm:w-64 h-72 mb-8 overflow-hidden ohp-float border border-white/15 cursor-pointer rounded-t-full" data-cursor="view" {...viewProps(4, 'Oromia heritage')}>
                 <img src={memberSrc} alt="Oromia heritage portrait" loading="lazy" decoding="async"
                   className={`w-full h-full object-cover transition-opacity duration-300 ${memberDim ? 'opacity-35' : 'opacity-100'}`} />
               </div>
@@ -538,9 +596,10 @@ export const Home: React.FC = () => {
         </Reveal>
 
         {/* ============ 10. CLOSING CTA ============ */}
-        <section id="cta" className="relative min-h-[68vh] flex items-center justify-center text-center text-white overflow-hidden bg-olive-deeper">
+        <section id="cta" className="relative text-white overflow-hidden bg-olive-deeper">
+          <PondRipple className="min-h-[72vh] flex items-center justify-center text-center">
           <img src={photo(SLOT.homeClosingCta)} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-olive-deeper/75" />
+          <div className="absolute inset-0 bg-linear-to-b from-olive-deeper/70 via-olive-deeper/35 to-[#3a1d0e]/70" />
           <Reveal className="relative z-10 max-w-2xl px-6 py-24">
             <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-white/80 mb-4">A COMMUNITY WITH ROOM TO GROW</p>
             <h2 className="font-display text-4xl sm:text-6xl font-light leading-[1.06] mb-9">Oromia’s next chapter<br />starts with us.</h2>
@@ -549,6 +608,7 @@ export const Home: React.FC = () => {
             </Link>
             <p className="mt-7 text-sm text-white/80">Bring your experience. Find your people. Shape what comes next.</p>
           </Reveal>
+          </PondRipple>
         </section>
       </main>
 

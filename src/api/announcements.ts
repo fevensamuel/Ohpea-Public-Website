@@ -4,6 +4,7 @@
  */
 
 import { api, Announcement } from '../lib/ophea-api-client.js';
+import { fallbackAnnouncements } from '../data/fallbackContent.js';
 
 export async function getAnnouncements(
   params: { type?: string; limit?: number; page?: number } = {}
@@ -15,9 +16,9 @@ export async function getAnnouncements(
       limit: params.limit,
       page: params.page,
     });
-    return Array.isArray(res.data) ? res.data : [];
+    return res.data && res.data.length > 0 ? res.data : (fallbackAnnouncements as unknown as Announcement[]);
   } catch {
-    return [];
+    return fallbackAnnouncements as unknown as Announcement[];
   }
 }
 
@@ -25,6 +26,7 @@ export async function getAnnouncementBySlug(slug: string): Promise<Announcement 
   try {
     return await api.getAnnouncement(slug);
   } catch {
-    return null;
+    const found = fallbackAnnouncements.find((a) => a.slug === slug || a.id === slug);
+    return (found as unknown as Announcement) || null;
   }
 }

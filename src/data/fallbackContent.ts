@@ -9,7 +9,7 @@ export const fallbackStats = {
 };
 
 export const fallbackSiteSettings = {
-  name: 'OHPEA',
+  name: 'OPHEA',
   tagline: '',
   email: '',
   phone: '',
