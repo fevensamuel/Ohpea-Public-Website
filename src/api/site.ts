@@ -1,15 +1,6 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
+/** Public contact and social settings are sourced from the API only. */
 import { api, SiteSettings } from '../lib/ophea-api-client.js';
-import { fallbackSiteSettings } from '../data/fallbackContent.js';
 
 export async function getSiteSettings(): Promise<SiteSettings> {
-  try {
-    return await api.getSiteSettings();
-  } catch {
-    return fallbackSiteSettings as unknown as SiteSettings;
-  }
+  return api.getSiteSettings();
 }

@@ -6,10 +6,10 @@
 import { useState, useEffect } from 'react';
 import { api, ApiError, SiteSettings } from '../lib/ophea-api-client.js';
 import { LookupData } from '../types.js';
-import { fallbackSiteSettings, fallbackStats, fallbackLookups } from '../data/fallbackContent.js';
+import { fallbackLookups } from '../data/fallbackContent.js';
 
 export function useSiteSettings() {
-  const [settings, setSettings] = useState<any>(fallbackSiteSettings);
+  const [settings, setSettings] = useState<any>({ contactPhones: [], contactEmails: [], address: '', mapLink: '', workingHours: '', socialLinks: [] });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -18,7 +18,7 @@ export function useSiteSettings() {
       .then((data) => {
         if (mounted && data) setSettings(data);
       })
-      .catch(() => {})
+      .catch(() => { if (mounted) setSettings({ contactPhones: [], contactEmails: [], address: '', mapLink: '', workingHours: '', socialLinks: [] }); })
       .finally(() => {
         if (mounted) setLoading(false);
       });
@@ -32,7 +32,7 @@ export function useSiteSettings() {
 }
 
 export function useStats() {
-  const [stats, setStats] = useState<any>(fallbackStats);
+  const [stats, setStats] = useState<any>({ totalMembers: 0, accreditedHotels: 0, certifiedGuides: 0, trainingGraduates: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function useStats() {
       .then((data) => {
         if (mounted && data) setStats(data);
       })
-      .catch(() => {})
+      .catch(() => { if (mounted) setStats({ totalMembers: 0, accreditedHotels: 0, certifiedGuides: 0, trainingGraduates: 0 }); })
       .finally(() => {
         if (mounted) setLoading(false);
       });

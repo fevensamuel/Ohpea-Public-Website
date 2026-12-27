@@ -1,18 +1,7 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
+/** Public activities are sourced from the API; no demo content is substituted. */
 import { api, Activity } from '../lib/ophea-api-client.js';
-import { fallbackActivities } from '../data/fallbackContent.js';
 
 export async function getActivities(limit = 4): Promise<Activity[]> {
-  try {
-    const data = await api.getActivities();
-    return Array.isArray(data) && data.length > 0
-      ? data.slice(0, limit)
-      : (fallbackActivities.slice(0, limit) as unknown as Activity[]);
-  } catch {
-    return fallbackActivities.slice(0, limit) as unknown as Activity[];
-  }
+  const data = await api.getActivities();
+  return Array.isArray(data) ? data.slice(0, limit) : [];
 }
